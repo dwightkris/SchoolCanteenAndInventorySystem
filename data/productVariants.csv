@@ -1,0 +1,19 @@
+variantId,productId,variantName,unitPrice
+V001,P001,With Rice,85.0
+V002,P001,Without Rice,70.0
+V005,P003,With Rice,85.0
+V006,P003,Without Rice,70.0
+V007,P004,With Rice,85.0
+V008,P004,Without Rice,70.0
+V009,P005,With Rice,85.0
+V010,P005,Without Rice,70.0
+V011,P006,With Rice,85.0
+V012,P006,Without Rice,70.0
+V013,P008,Mango,35.0
+V014,P008,Apple,35.0
+V015,P009,Hot Coffee,25.0
+V016,P009,Cold Coffee,25.0
+V017,P010,Hot Milo,25.0
+V018,P010,Cold Milo,25.0
+V019,P013,With Rice,45.0
+V020,P013,Without Rice,10.0

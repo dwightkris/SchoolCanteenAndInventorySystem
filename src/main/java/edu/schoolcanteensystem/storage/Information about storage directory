@@ -1,0 +1,60 @@
+
+To understand the storage directory, please read this:
+- The purpose of this directory is to handle the communication between java and our CSV files.
+
+ProductRepository class:
+- Handles the adding, removing, updating, reading, and searching of the product.csv. (Create, read, update, and delete operations)
+Methods used:
+1. readProductsList()
+- Verifies if product.csv exists. It returns an empty list if it does not.
+- Ensures that all rows has exactly 6 columns (The 6 columns are the product ID, product name, category, unitPrice, stock quantity, and minimum stock.)
+- Has validation in try-catch like NumberFormatException and IllegalArgumentException.
+- Displays the menu with its prices (in UI)
+
+2. findProductById(String productId)
+- Finds a main product by its unique ID
+2.1. findProductByName (String productName)
+- Finds a main product by its name.
+
+3. addProduct (Product product)
+- Enables staffs and administrators to add a new product.
+- Checks for duplicates, empty fields, and negative numbers (For unitPrice, stock quantity, and minimum stock.)
+
+4. updateProduct (Product product)
+- Changes an existing product's details using its unique ID
+
+5. deleteProduct (String productId)
+- Removes a main product with its child variants.
+
+6. saveProduct(List<Product> products)
+- Writes and saves the updates to product.csv.
+
+
+
+ProductVariantRepository class:
+- Handles the variants of the main products (with or without rice, hot or cold items.)
+Methods used:
+1. readProductVariant()
+- Outputs and returns all variant option and prices from productVariants.csv.
+
+2. addProductVariant(ProductVariant variant)
+- Adds a specific variation under an existing parent product.
+
+3. updateProductVariant (ProductVariant variant)
+- Updates a variant's name or unitPrice
+- It does not necessarily change the parent's product ID. It only updates the unitPrice and variant name.
+
+4. findProductVariantByVariantId(String id)
+- Searches for a specific variant option directly.
+
+4.1. findProductVariantsByProductId(String productId)
+- Returns an ArrayList of all variations that belongs to a specific parent product.
+
+5. deleteProductVariant(ProductVariant variant)
+- Deletes a specific variant.
+
+5.1 deleteProductVariantByProductId(String productId)
+- Bulk-deletes all child variants associated with a deleted parent product.
+
+6. saveProductVariants(List<ProductVariant> productVariants)
+- Writes and saves the updates to productVariant.csv

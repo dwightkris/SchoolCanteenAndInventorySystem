@@ -1,0 +1,14 @@
+
+To understand the model directory, please read this:
+
+Product class:
+- The purpose of this class is to initialize and encapsulate product attributes,
+protecting its data from direct external access while providing controlled access through getters and setters.
+- It describes what the canteen actually sells.
+
+ProductVariant class
+- As the same for the Product Class. The only difference is it is for the variants of the food (With or without rice,
+Hot or cold, etc.).
+- It's basically the available options for a product.
+
+

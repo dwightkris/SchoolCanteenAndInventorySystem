@@ -1,0 +1,23 @@
+productId,productName,category,unitPrice,stockQuantity,minimumQuantity
+P001,Rice Meal,Meals,55.0,30,5
+P003,Sinigang,Main Course,45.0,30,10
+P004,Tinola,Main Course,50.0,30,10
+P005,Fried Chicken,Main Course,85.0,30,10
+P006,Bopis,Main Course,45.0,30,10
+P007,Water,Drinks,15.0,30,10
+P008,Jungle Juice,Drinks,35.0,30,10
+P009,Coffee,Drinks,25.0,30,10
+P010,Milo,Drinks,25.0,30,10
+P011,Milk Tea,Drinks,35.0,30,10
+P012,Siopao,Snacks,35.0,30,10
+P013,Siomai,Snacks,10.0,30,10
+P014,Oreo,Snacks,10.0,30,10
+P015,Potato Chips,Snacks,15.0,30,10
+P016,Choco Knots,Snacks,10.0,30,10
+P017,Hansel,Snacks,10.0,30,10
+P018,Piatos,Snacks,20.0,30,10
+P019,Cheezy,Snacks,10.0,30,10
+P020,Mang Juan,Snacks,10.0,30,10
+P021,Giniling,Main Course,45.0,30,10
+P022,Longganisa,Main Course,45.0,30,10
+P023,Fudgee Bar,Snacks,10.0,30,10
