@@ -10,11 +10,12 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
+//This class focuses on editing the product_variants.csv and lets the administrators and staffs have CRUD operations.
 public class ProductVariantRepository {
 
-    private static final Path filePath = Paths.get("data", "productVariants.csv");
+    private static final Path filePath = Paths.get("data", "product_variants.csv");
 
-    public List<ProductVariant> readProductVariants() { //Reads all data inside productVariants.csv
+    public List<ProductVariant> readProductVariants() { //Reads all data inside product_variants.csv
         List<ProductVariant> productVariants = new ArrayList<>();
 
         if (!Files.exists(filePath)) {
@@ -139,7 +140,7 @@ public class ProductVariantRepository {
         return saveProductVariants(productVariants);
     }
 
-    //Save product variants inside productVariants.csv
+    //Save product variants inside product_variants.csv
     public boolean saveProductVariants(List<ProductVariant> productVariants) {
         try {
             if (filePath.getParent() != null) {

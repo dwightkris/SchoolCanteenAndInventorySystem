@@ -66,7 +66,7 @@ public class OrderItem {
     public String getVariantId() {
         return variantId;
     }
-    public double getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
     public double getUnitPrice() {
@@ -78,13 +78,13 @@ public class OrderItem {
     }
 
     //Setters
-    public void setQuantity(int quantity) {
+    public void setQuantity(int  quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
         this.quantity = quantity;
     }
-    public void setUnitPrice(int unitPrice) {
+    public void setUnitPrice(double unitPrice) {
         if (unitPrice < 0) {
             throw new IllegalArgumentException("Price cannot be negative");
         }
