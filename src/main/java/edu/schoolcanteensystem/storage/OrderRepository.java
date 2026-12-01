@@ -88,7 +88,7 @@ public class OrderRepository {
     }
 
     //Saves orders in order.csv
-    public void saveOrders(List<Order> orders) {
+    public boolean saveOrders(List<Order> orders) {
         try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
             //Writes the CSV header
             writer.write("orderId,orderDate,totalAmount");
@@ -100,6 +100,48 @@ public class OrderRepository {
             }
         } catch (IOException e) {
             System.out.println("Error saving orders.csv: " + e.getMessage());
+            return false;
         }
+        return true;
+    }
+    //Updates orders
+    public boolean updateOrder(String orderId, double newTotalAmount) {
+        if (orderId == null || orderId.isBlank() || newTotalAmount < 0) {
+            return false;
+        }
+        List<Order> orders = readOrderList();
+        for (Order order : orders) {
+            if (order.getOrderId().equalsIgnoreCase(orderId)) {
+                order.setTotalAmount(newTotalAmount);
+
+                saveOrders(orders);
+                return true;
+
+            }
+        }
+        System.out.println("Error: Order ID: " + orderId + "does not exist!");
+        return false;
+    }
+    //Deletes orders
+    public boolean deleteOrder(String orderId) {
+        if (orderId == null || orderId.isBlank()) {
+            return false;
+        }
+        List<Order> orders = readOrderList();
+
+        Iterator<Order> iterator = orders.iterator();
+
+        while (iterator.hasNext()) {
+            Order order = iterator.next();
+
+            if (order.getOrderId().equalsIgnoreCase(orderId)) {
+                iterator.remove();
+
+                saveOrders(orders);
+                return true;
+            }
+        }
+        System.out.println("Error: Order ID: " + orderId + "does not exist!");
+        return false;
     }
 }
