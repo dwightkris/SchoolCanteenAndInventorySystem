@@ -15,12 +15,16 @@ src
 
 models
 - Includes all the classes that represents the product, prices, etc. (system entities).
+
 services
 - Includes the business logic of the program, and inventory management logic.
+
 storage
 - Handles the reading and writing of data of the .csv files.
+
 threads
 - Contains the background tasks going to be utilized in the program.
+
 ui
 - Includes the console menu and user interaction.
 
