@@ -41,8 +41,8 @@ public class OrderItemRepository {
                     String orderId = data[1].trim();
                     String productId = data[2].trim();
                     String productName = data[3].trim();
-                    String variantId = data[4].trim();
-                    String variantName = data[5].trim();
+                    String variantId = data[4].trim().isEmpty() ? null : data[4].trim();
+                    String variantName = data[5].trim().isEmpty() ? null : data[5].trim();
                     int quantity = Integer.parseInt(data[6].trim());
                     double unitPrice = Double.parseDouble(data[7].trim());
 
@@ -66,7 +66,7 @@ public class OrderItemRepository {
             writer.newLine();
 
             for (OrderItem item : items) {
-                writer.write(item.getOrderItemId() + "," + item.getOrderId() + "," + item.getProductId() + "," + item.getProductName() + "," + item.getVariantId() + "," + item.getVariantName() + "," + item.getQuantity() + "," + item.getUnitPrice());
+                writer.write(item.getOrderItemId() + "," + item.getOrderId() + "," + item.getProductId() + "," + item.getProductName() + "," + (item.getVariantId() == null ? " " : item.getVariantId()) + "," + (item.getVariantName() == null ? " " : item.getVariantName()) + "," + item.getQuantity() + "," + item.getUnitPrice());
                 writer.newLine();
             }
             return true;
@@ -89,7 +89,6 @@ public class OrderItemRepository {
             if (item.getOrderItemId().equalsIgnoreCase(orderItemId)) {
                 return item;
             }
-
         }
         return null;
     }

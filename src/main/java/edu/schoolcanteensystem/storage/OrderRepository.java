@@ -83,8 +83,7 @@ public class OrderRepository {
             }
         }
         orders.add(newOrder);
-        saveOrders(orders);
-        return true;
+        return saveOrders(orders);
     }
 
     //Saves orders in order.csv
@@ -104,6 +103,7 @@ public class OrderRepository {
         }
         return true;
     }
+
     //Updates orders
     public boolean updateOrder(String orderId, double newTotalAmount) {
         if (orderId == null || orderId.isBlank() || newTotalAmount < 0) {
@@ -114,14 +114,13 @@ public class OrderRepository {
             if (order.getOrderId().equalsIgnoreCase(orderId)) {
                 order.setTotalAmount(newTotalAmount);
 
-                saveOrders(orders);
-                return true;
-
+                return saveOrders(orders);
             }
         }
         System.out.println("Error: Order ID: " + orderId + "does not exist!");
         return false;
     }
+
     //Deletes orders
     public boolean deleteOrder(String orderId) {
         if (orderId == null || orderId.isBlank()) {
@@ -137,8 +136,7 @@ public class OrderRepository {
             if (order.getOrderId().equalsIgnoreCase(orderId)) {
                 iterator.remove();
 
-                saveOrders(orders);
-                return true;
+                return saveOrders(orders);
             }
         }
         System.out.println("Error: Order ID: " + orderId + "does not exist!");
