@@ -10,7 +10,7 @@ public class Product {
     private int minimumStock;
 
     //Constructors and validations
-    public Product (String productId, String productName, String category, double price, int stockQuantity, int minimumStock) {
+    public Product(String productId, String productName, String category, double price, int stockQuantity, int minimumStock) {
         if (productId == null || productId.isBlank()) {
             throw new IllegalArgumentException("Product ID cannot be null or blank!");
         }
@@ -69,6 +69,7 @@ public class Product {
         }
         this.stockQuantity = stockQuantity;
     }
+
     public int getMinimumStock() {
         return minimumStock;
     }
@@ -79,6 +80,7 @@ public class Product {
         }
         this.minimumStock = minimumStock;
     }
+
     public int getStockQuantity() {
         return stockQuantity;
     }

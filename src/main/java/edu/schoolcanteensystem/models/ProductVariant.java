@@ -3,13 +3,19 @@ package edu.schoolcanteensystem.models;
 public class ProductVariant {
 
     //private field
-    private String variantId;
-    private String productId;
+    private final String variantId;
+    private final String productId;
     private String variantName;
     private double price;
 
     //Constructors
     public ProductVariant(String variantId, String productId, String variantName, double price) {
+        if (variantId == null || variantId.isBlank()) {
+            throw new IllegalArgumentException("Variant ID cannot be null or blank");
+        }
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Product ID cannot be null or blank");
+        }
         this.variantId = variantId;
         this.productId = productId;
         this.variantName = variantName;
