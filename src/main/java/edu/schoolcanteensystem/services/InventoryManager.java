@@ -11,7 +11,7 @@ import java.util.*;
 
 public class InventoryManager {
 
-    //Repository dependencies (to update the necessary stocks and transactions.
+    //Repository dependencies (to update the necessary stocks and transactions)
     private final ProductRepository productRepository;
     private final InventoryLogRepository inventoryLogRepository;
 
@@ -75,4 +75,81 @@ public class InventoryManager {
         }
         return true;
     }
-}
+    //Deducting stock method
+    public boolean deductStock(String productId, int quantity) {
+        //Validating quantity
+        if (quantity <= 0) {
+            System.out.println("Deduction quantity must be greater than zero!");
+            return false;
+        }
+        //Find product
+        Product product = productRepository.findProductById(productId);
+        if (product == null) {
+            System.out.println("Product not found: " + productId);
+            return false;
+        }
+        //Check available stock
+        int previousStock = product.getStockQuantity();
+        if (quantity < previousStock) {
+            System.out.println("Insufficient stock!");
+            return false;
+        }
+        //Calculate new stock
+        int newStock = previousStock - quantity;
+        //Updating product stock
+        product.setStockQuantity(newStock);
+
+        if (!productRepository.updateProduct(product)) {
+            return false;
+        }
+        //Create inventory log
+        InventoryLog log = new InventoryLog(generateLogId(),productId,"SALE",-quantity,previousStock,newStock,LocalDateTime.now());
+
+        //Save inventory log
+        if (!inventoryLogRepository.addLog(log)) {
+            System.out.println("Warning: Stock deducted, but inventory log could not be saved!");
+            return false;
+        }
+        return true;
+    }
+    //Adjusting stock
+    public boolean adjustStock(String productId, int adjustedStock) {
+        //Validation of stock
+        if (adjustedStock < 0) {
+            System.out.println("Adjusted stock cannot be negative!");
+            return false;
+        }
+        //Finding product
+        Product product = productRepository.findProductById(productId);
+
+        if (product == null) {
+            System.out.println("Product not found: " + productId);
+            return false;
+        }
+        //Record previous stock
+        int previousStock = product.getStockQuantity();
+
+        //Calculating stock diff
+        int quantityChanged = adjustedStock - previousStock;
+
+        //Checking if adjusting is still necessary
+        if (quantityChanged == 0) {
+            System.out.println("Stock is already at the specified quantity");
+            return false;
+        }
+        //Updating product stock
+        product.setStockQuantity(adjustedStock);
+        if (!productRepository.updateProduct(product)) {
+            return false;
+        }
+        //Creating inventory log
+        InventoryLog log = new InventoryLog(generateLogId(),productId,"ADJUSTMENT",quantityChanged,previousStock,adjustedStock,LocalDateTime.now());
+
+        //Save inventory log
+        if (!inventoryLogRepository.addLog(log)) {
+            System.out.println("Warning: Stock adjusted, but inventory log could not be saved!");
+            return false;
+        }
+        return true;
+    }
+ }
