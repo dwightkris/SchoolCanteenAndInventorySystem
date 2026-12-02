@@ -61,10 +61,19 @@ public class InventoryLogRepository {
 
     //Adds new inventory log
     public boolean addLog(InventoryLog log) {
-        if (findById(log.getLogId()) != null) {
-            System.out.println("Error: Log ID already exists!");
+        if (log == null) {
+            System.out.println("Inventory log cannot be null!");
             return false;
         }
+        List<InventoryLog> logs = readInventoryLogs();
+        for (InventoryLog existingLog : logs) {
+            if (findById(log.getLogId()) != null) {
+                System.out.println("Error: Log ID already exists!");
+                return false;
+            }
+        }
+        logs.add(log);
+
         try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
             writer.write("logId,productId,changeType,quantityChanged,previousStock,newStock,logDate");
             writer.newLine();
