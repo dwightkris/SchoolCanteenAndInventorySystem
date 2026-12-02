@@ -16,7 +16,8 @@ public class OrderItem {
     public OrderItem(String orderItemId, String orderId, String productId, String productName, String variantId, String variantName, int quantity, double price) {
         if (orderItemId == null || orderItemId.isBlank()) {
             throw new IllegalArgumentException("Order Item ID cannot be null or blank");
-        }if (orderId == null || orderId.isBlank()) {
+        }
+        if (orderId == null || orderId.isBlank()) {
             throw new IllegalArgumentException("Order ID cannot be null or blank");
         }
         if ((variantId == null) != (variantName == null)) {

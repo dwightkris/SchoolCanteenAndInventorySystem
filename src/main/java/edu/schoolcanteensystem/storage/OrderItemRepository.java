@@ -66,7 +66,7 @@ public class OrderItemRepository {
             writer.newLine();
 
             for (OrderItem item : items) {
-                writer.write(item.getOrderItemId() + "," + item.getOrderId() + "," + item.getProductId() + "," + item.getProductName() + "," + (item.getVariantId() == null ? " " : item.getVariantId()) + "," + (item.getVariantName() == null ? " " : item.getVariantName()) + "," + item.getQuantity() + "," + item.getUnitPrice());
+                writer.write(item.getOrderItemId() + "," + item.getOrderId() + "," + item.getProductId() + "," + item.getProductName() + "," + (item.getVariantId() == null ? "" : item.getVariantId()) + "," + (item.getVariantName() == null ? "" : item.getVariantName()) + "," + item.getQuantity() + "," + item.getUnitPrice());
                 writer.newLine();
             }
             return true;

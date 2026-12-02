@@ -2,15 +2,18 @@ package edu.schoolcanteensystem.models;
 
 public class Product {
     //Initializing fields
-    private String productId;
+    private final String productId;
     private String productName;
     private String category;
     private double price;
     private int stockQuantity;
     private int minimumStock;
 
-    //Constructors
+    //Constructors and validations
     public Product (String productId, String productName, String category, double price, int stockQuantity, int minimumStock) {
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Product ID cannot be null or blank!");
+        }
         this.productId = productId;
         this.productName = productName;
         this.category = category;
@@ -25,15 +28,14 @@ public class Product {
         return productId;
     }
 
-    public void setProductId(String productId) {
-        this.productId = productId;
-    }
-
     public String getProductName() {
         return productName;
     }
 
     public void setProductName(String productName) {
+        if (productName == null || productName.isBlank()) {
+            throw new IllegalArgumentException("Product name cannot be null or blank");
+        }
         this.productName = productName;
     }
 
@@ -42,6 +44,9 @@ public class Product {
     }
 
     public void setCategory(String category) {
+        if (category == null || category.isBlank()) {
+            throw new IllegalArgumentException("Category cannot be null or blank");
+        }
         this.category = category;
     }
 
@@ -50,6 +55,9 @@ public class Product {
     }
 
     public void setPrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative.");
+        }
         this.price = price;
     }
 
