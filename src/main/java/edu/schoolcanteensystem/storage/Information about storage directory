@@ -58,3 +58,15 @@ Methods used:
 
 6. saveProductVariants(List<ProductVariant> productVariants)
 - Writes and saves the updates to productVariant.csv
+
+InventoryLogRepository Class:
+- Handles the records in inventory_logs.csv, which track changes to product stock. It can currently read, search and add logs.
+Methods used:
+1. readInventoryLogs()
+- Loads the inventory logs from inventory_logs.csv and returns them as a list.
+
+2. findById(String logId)
+- Finds a specific inventory log by its ID and returns null if there's no match.
+
+3. addLog(InventoryLog log)
+- Adds a new inventory log to the CSV file if it isn't null and its ID isn't already used.
