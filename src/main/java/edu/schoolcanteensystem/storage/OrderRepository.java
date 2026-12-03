@@ -56,7 +56,7 @@ public class OrderRepository {
     }
 
     //Finds an order by Order ID
-    public Order findOrderById(String orderId) {
+    public boolean findOrderById(String orderId) {
         if (orderId == null || orderId.isBlank()) {
             return null;
         }
