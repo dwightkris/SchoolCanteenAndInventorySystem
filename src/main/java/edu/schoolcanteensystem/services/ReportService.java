@@ -35,7 +35,7 @@ public class ReportService {
     }
 
     //Getting daily sales
-    public double getDailySales(LocalDateTime date) {
+    public double getDailySales(LocalDate date) {
         if (date == null) {
             return 0;
         }
