@@ -40,7 +40,7 @@ public class OrderService {
     }
 
     //Retrieves order from a specific date
-    public List<Order> getOrdersByDate(LocalDateTime date) {
+    public List<Order> getOrdersByDate(LocalDate date) {
         List<Order> results = new ArrayList<>();
 
         if (date == null) {
