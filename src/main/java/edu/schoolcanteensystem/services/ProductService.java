@@ -19,7 +19,7 @@ public class ProductService {
     public List<Product> getAllProducts() { //Retrieves all products
         return productRepository.readProductsList();
     }
-    public Product getProductbyId(String productId) { //Retrieves an individual product by its ID
+    public Product getProductById(String productId) { //Retrieves an individual product by its ID
         return productRepository.findProductById(productId);
     }
     public Product getProductByName(String productName) { //Searches product by name
