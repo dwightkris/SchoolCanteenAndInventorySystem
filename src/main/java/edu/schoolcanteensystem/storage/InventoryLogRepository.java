@@ -53,6 +53,7 @@ public class InventoryLogRepository {
     public InventoryLog findById(String logId) {
         if (logId == null || logId.isBlank()) {
             System.out.println("Log ID cannot be null or blank.");
+            return null;
         }
         for (InventoryLog log : readInventoryLogs()) {
             if (log.getLogId().equalsIgnoreCase(logId)) {
