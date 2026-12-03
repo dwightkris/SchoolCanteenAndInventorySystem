@@ -1,30 +1,17 @@
 
-To understand the model directory, please read this:
+To understand the Thread directory, please read this:
+This directory contains the class that monitors stock in the background while the program runs.
 
-This class handles the notification about low-stock products and notifies admins.
+LowStockMonitor Class
+- A thread that regularly checks for low-stock products and prints an alert for each newly detected one.
+Methods used:
+1. LowStockMonitor(InventoryManager inventoryManager, long checkInterval) (Constructor)
+- Sets up the monitor after checking that the inventory manager isn't null and the check interval is greater than zero.
 
-InventoryManager.java
-This class handles inventory management and has 4 methods:
+2. run()
+- Repeatedly checks for low-stock products, alerts only for ones not already flagged, and pauses for the set interval between checks.
 
-restockProduct()
-The purpose of this method is to let the admins restock products, this method has validations such as valid quantity, and disregarding null products.
-The primary methods included in this method are:
-Calculating stock changes within inventory
-Updating product stock
-this checks whether there is a update in the stock
-Creating inventory log
--
-Saving inventory log
-Saving inventory log whether there is a change
-Deducting stock log
-Deducting stock log and was used to check if there is deduction in the stock log
-Validating quantity
-
-Find product
-Check available stock
-Calculate new stock
-Updating product stock
-Create inventory log
-Save inventory log
+3. stopMonitoring()
+- Stops the monitoring loop and interrupts the thread so it doesn't have to finish its pause.
 
 ========================== FINISHED AND READY TO GO ==========================
