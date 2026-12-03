@@ -5,12 +5,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class AdminPanel {
+    static Scanner input = new Scanner(System.in);
 
     // ANSI colors and Scanner
     static String reset = "\u001B[0m";
     static String cyan = "\u001B[36m";
     static String yellow = "\u001B[33m";
-    static String green = "\u001B[32m";
     static String red = "\u001B[31m";
 
     public static void showDashboard() {
@@ -40,11 +40,35 @@ public class AdminPanel {
         System.out.println(yellow + "  [3] " + reset + "Inventory Management");
         System.out.println(yellow + "  [4] " + reset + "Order Management");
         System.out.println(yellow + "  [5] " + reset + "Sales and Reports");
-        System.out.println(yellow + "  [6] " + reset + "Exit");
+        System.out.println(yellow + "  [0] " + reset + "Exit");
 
         System.out.println(red + "========================================" + reset);
         System.out.print("  Enter your choice: ");
+        String choice = input.nextLine();
+
+        switch(choice) {
+            case "1": {
+                AdminMenuMethods.productManagmentMenu(input);
+            }
+            case "2": {
+                AdminMenuMethods.productVariantManagementMenu(input);
+            }
+            case "3": {
+                AdminMenuMethods.inventoryManagementMenu(input);
+            }
+            case "4": {
+                AdminMenuMethods.orderManagementMenu(input);
+            }
+            case "5": {
+                AdminMenuMethods.salesManagementMenu(input);
+            }
+            case "0": {
+                break;
+            }
+        }
     }
+
+
 
 
 }
