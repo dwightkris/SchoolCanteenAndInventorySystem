@@ -76,3 +76,37 @@ Method used:
 
 8. searchProducts(String keyword)
 - Returns a list of products whose names contain the keyword, ignoring letter case, or an empty list if the keyword is blank or nothing matches.
+
+
+
+Product variant services
+- The ProductVariantService class is responsible for managing product variants in the School Canteen System. It handles the main operations needed to manage product variations, such as adding, retrieving, searching, updating, and deleting variants. For example, a product may have different sizes or flavors, and this class helps organize and manage those variations.
+The class uses ProductVariantRepository to communicate with the system's storage, while the ProductVariant model represents the information of each variant. Through its constructor, the repository is provided to the service class using dependency injection.
+It contains several methods for managing product variants. The addProductVariant() method adds a new variant, while getAllVariants() retrieves all existing variants. The getVariantById() method finds a specific variant using its ID, and getVariantByProductId() retrieves all variants associated with a particular product. Meanwhile, deleteVariant() removes a variant, and updateVariant() modifies its existing information.
+Lastly, the searchVariants() method allows users to search for variants using part of their names. It ignores uppercase and lowercase differences and removes unnecessary spaces from the search keyword. This makes searching easier because users do not need to enter the complete or exact variant name.
+Overall, the ProductVariantService class serves as the connection between the system and the product variant repository. It keeps product variant operations organized and makes it easier for the School Canteen System to manage different product variations efficiently.
+
+The class uses ProductVariantRepository to communicate with the system's storage, while the ProductVariant model represents the information of each variant. Through its constructor, the repository is provided to the service class using dependency injection.
+It contains several methods for managing product variants. The addProductVariant() method adds a new variant, while getAllVariants() retrieves all existing variants. The getVariantById() method finds a specific variant using its ID, and getVariantByProductId() retrieves all variants associated with a particular product. Meanwhile, deleteVariant() removes a variant, and updateVariant() modifies its existing information.
+Lastly, the searchVariants() method allows users to search for variants using part of their names. It ignores uppercase and lowercase differences and removes unnecessary spaces from the search keyword. This makes searching easier because users do not need to enter the complete or exact variant name.
+Overall, the ProductVariantService class serves as the connection between the system and the product variant repository. It keeps product variant operations organized and makes it easier for the School Canteen System to manage different product variations efficiently.
+
+
+
+ProductService Class
+
+- The ProductService class is responsible for managing products in the School Canteen System. It handles the main operations needed to maintain product records, including adding, viewing, searching, updating, and deleting products. It uses ProductRepository to communicate with the system's storage, while the Product model represents the information of each product.
+The class contains several methods for managing products. The addProduct() method adds a new product, while getAllProducts() retrieves all available products. The getProductById() and getProductByName() methods allow the system to find a specific product using its ID or name. Meanwhile, updateProduct() modifies an existing product's information, and deleteProduct() removes a product from the records.
+Lastly, the searchProducts() method allows users to search for products by entering a keyword or part of a product's name. It checks whether the keyword is empty and performs a case-insensitive search, making it easier to find products without typing their complete names.
+Overall, the ProductService class serves as the connection between the system and the product repository. It keeps product-related operations organized and allows the School Canteen System to manage its product records efficiently.
+
+
+
+ReportService Class
+
+- The ReportService class is responsible for generating reports in the School Canteen System. It helps monitor the canteen's sales, number of orders, daily earnings, and inventory levels. It uses OrderRepository, OrderItemRepository, and ProductRepository to retrieve the necessary information from the system's stored records.
+The class contains several methods for generating reports. The getTotalSales() method calculates the overall sales by adding the total amounts of all recorded orders. Meanwhile, getTotalOrders() returns the total number of orders made in the system. The getDailySales() method calculates the total sales for a specific date by checking the dates of all recorded orders. It also checks if the given date is null to avoid unnecessary processing.
+The getInventorySummary() method retrieves and returns the list of all products in the inventory. On the other hand, the getLowStockReport() method identifies products that have reached or fallen below their minimum stock levels. This helps administrators determine which products need to be restocked.
+Overall, the ReportService class helps administrators monitor the canteen's sales performance and inventory status. It provides useful information that supports better record-keeping, stock management, and decision-making in the School Canteen System.
+
+========================== FINISHED AND READY TO GO ==========================
