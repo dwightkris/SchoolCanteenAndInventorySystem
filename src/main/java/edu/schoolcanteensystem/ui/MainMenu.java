@@ -28,7 +28,10 @@ public class MainMenu {
             System.out.print(" Enter your choice: ");
             String choice = input.nextLine();
             if (choice.equals("/adminaccess123")) {
-                AdminPanel.displayMenu(input);
+                AdminPanel.showDashboard();
+                AdminPanel.showAdminMainMenu();
+
+                continue;
             }
 
             switch (choice) {

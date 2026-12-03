@@ -25,4 +25,5 @@ public class AdminMenuMethods {
     public static void pause(Scanner input) {
         //Helper method
     }
+
 }
