@@ -15,10 +15,15 @@ public class LowStockMonitor extends Thread {
     private final Set<String> notifiedProductIds = new HashSet<>();
 
     public LowStockMonitor(InventoryManager inventoryManager, long checkInterval) {
+        if (inventoryManager == null) {
+            throw new IllegalArgumentException("Inventory Manager cannot be null!");
+        }
+        if (checkInterval <= 0) {
+            throw new IllegalArgumentException("Check interval must be greater than 0");
+        }
         this.inventoryManager = inventoryManager; //getters for methods
         this.checkInterval = checkInterval;
     }
-
     @Override
     public void run() {
         while (running) {
