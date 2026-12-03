@@ -1,1 +1,53 @@
 
+To understand the Services directory, please read this:
+
+InventoryManager Class
+- Manages product stock by restocking, deducting and adjusting quantities, recording each successful change in the inventory logs, and identifying low-stock products.
+Method used:
+1. InventoryManager(...) (Constructor)
+- Connects the manager to the product and inventory log repositories.
+
+2. generateLogId()
+- Creates the next log ID, such as LOG001, by adding one to the highest existing number.
+
+3. restockProduct(String productId, int quantity)
+- Adds stock to an existing product and records the change as RESTOCK, as long as the quantity is above zero and the new total isn't too large.
+
+4. deductStock(String productId, int quantity)
+- Subtracts stock from an existing product and records the change as SALE, as long as the quantity is above zero and there's enough stock.
+
+5. adjustStock(String productId, int adjustedStock)
+- Sets a product's stock to a new non-negative value that differs from the current one and records the change as ADJUSTMENT.
+
+6. getLowStockProduct()
+- Returns a list of products whose stock is at or below their minimum level.
+
+
+
+OrderService Class
+- Provides the program's order operations by passing requests to OrderRepository and filtering orders by date.
+Method used:
+1. OrderService(OrderRepository orderRepository) (Constructor)
+- Connects the service to the order repository.
+
+2. addOrder(Order order)
+- Adds a new order through the repository and returns whether it succeeded.
+
+3. getAllOrder()
+- Returns a list of all saved orders.
+
+4. getOrderById(String orderId)
+- Returns the order with the matching ID, or null if there's no match.
+
+5. updateOrder(String orderId, double newTotalAmount)
+- Updates the total amount of an existing order through the repository.
+
+6. deleteOrder(String orderId)
+- Deletes an order by its ID through the repository.
+
+7. getOrdersByDate(LocalDate date)
+- Returns a list of orders made on a specific date, or an empty list if no date is given or none match.
+
+
+
+
