@@ -11,4 +11,159 @@ ProductVariant class
 Hot or cold, etc.).
 - It's basically the available options for a product.
 
+InventoryLog Class
+- Represents a single stock change record, whose details can't be changed once it's created.
+Methods used:
+1. InventoryLog(...) (Constructor)
+- Creates a new inventory log with its ID, product ID, change type, quantity changed, previous stock, new stock and date.
 
+2. getLogId()
+- Returns the unique ID of the inventory log.
+
+3. getProductId()
+- Returns the ID of the product whose stock changed.
+
+4. getChangeType()
+- Returns the type of stock change that was made.
+
+5. getQuantityChanged()
+- Returns the number of units that changed.
+
+6. getPreviousStock()
+- Returns the stock quantity before the change.
+
+7.getNewStock()
+- Returns the stock quantity after the change.
+
+8. getLogDate()
+- Returns the date and time recorded for the change.
+
+
+
+Order Class
+- Represents a single order with its ID, date and total amount, where only the total amount can be changed after it's created.
+Methods used:
+1. Order(...) (Constructor)
+- Creates a new order after checking that the ID isn't blank, the date isn't missing and the total amount isn't negative.
+
+2. getOrderId()
+- Returns the unique ID of the order.
+
+3. getOrderDate()
+- Returns the date and time of the order.
+
+4. getTotalAmount()
+- Returns the total amount of the order.
+
+5. setTotalAmount(double totalAmount)
+- Changes the order's total amount, as long as the new value isn't negative.
+
+
+
+OrderItem Class
+- Represents a single item within an order, including its product, optional variant, quantity and unit price, where only the quantity and unit price can be changed after it's created.
+Methods used:
+1. OrderItem(...) (Constructor)
+- Creates a new order item after checking that the required IDs and product name aren't blank, the variant ID and name are both given or both empty, the quantity is above zero and the price isn't negative.
+
+2. getOrderItemId()
+- Returns the unique ID of the order item.
+
+3. getOrderId()
+- Returns the ID of the order that the item belongs to.
+
+4. getProductId()
+- Returns the ID of the product ordered.
+
+5. getProductName()
+- Returns the name of the product ordered.
+
+6. getVariantId()
+- Returns the ID of the chosen variant, or null if there isn't one.
+
+7. getVariantName()
+- Returns the name of the chosen variant, or null if there isn't one.
+
+8. getQuantity()
+- Returns the number of units ordered.
+
+9. getUnitPrice()
+- Returns the price of one unit.
+
+10. getSubtotal()
+- Calculates the item's subtotal by multiplying the quantity by the unit price.
+
+11. setQuantity(int quantity)
+- Changes the quantity, as long as the new value is greater than zero.
+
+12. setUnitPrice(double unitPrice)
+- Changes the unit price, as long as the new value isn't negative.
+
+
+
+Product Class
+- Represents a single product with its ID, name, category, price, stock quantity and minimum stock, where every detail except the ID can be changed after it's created.
+Methods used:
+1. Product(...) (Constructor)
+- Creates a new product with its details after checking that the product ID isn't blank.
+
+2. getProductId()
+- Returns the unique ID of the product.
+
+3. getProductName()
+- Returns the name of the product.
+
+4. setProductName(String productName)
+- Changes the product's name, as long as the new name isn't blank.
+
+5. getCategory()
+- Returns the category of the product.
+
+6. setCategory(String category)
+- Changes the product's category, as long as the new category isn't blank.
+
+7. getPrice()
+- Returns the price of the product.
+
+8. setPrice(double price)
+- Changes the product's price, as long as the new value isn't negative.
+
+9. getStockQuantity()
+- Returns the number of units currently in stock.
+
+10. setStockQuantity(int stockQuantity)
+- Changes the stock quantity, as long as the new value isn't negative.
+
+11. getMinimumStock()
+- Returns the minimum stock level set for the product.
+
+12. setMinimumStock(int minimumStock)
+- Changes the minimum stock level, as long as the new value isn't negative.
+
+
+
+ProductVariant Class
+- Represents a variation of a product with its variant ID, parent product ID, variant name and price, where only the name and price can be changed after it's created.
+Methods used:
+1. ProductVariant(...) (Constructor)
+- Creates a new product variant after checking that the variant ID and product ID aren't blank and the price isn't negative.
+
+2. getVariantId()
+- Returns the unique ID of the variant.
+
+3. getProductId()
+- Returns the ID of the parent product.
+
+4. getVariantName()
+- Returns the name of the variant.
+
+5. getPrice()
+- Returns the price of the variant.
+
+6. setVariantName(String variantName)
+- Changes the name of the variant.
+
+7. setPrice(double price)
+- Changes the variant's price, as long as the new value isn't negative.
+
+========================== FINISHED AND READY TO GO ==========================
