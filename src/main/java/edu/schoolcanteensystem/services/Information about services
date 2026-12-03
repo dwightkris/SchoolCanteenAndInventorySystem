@@ -50,4 +50,29 @@ Method used:
 
 
 
+ProductService Class
+- Provides the program's product operations by passing requests to ProductRepository and searching products by keyword.
+Method used:
+1. ProductService(ProductRepository productRepository) (Constructor)
+- Connects the service to the product repository.
 
+2. addProduct(Product product)
+- Adds a new product through the repository and returns whether it succeeded.
+
+3. getAllProducts()
+- Returns a list of all saved products.
+
+4. getProductById(String productId)
+- Retrieves a specific product by its ID.
+
+5. getProductByName(String productName)
+- Retrieves a specific product by its name.
+
+6. updateProduct(Product product)
+- Updates an existing product's details through the repository.
+
+7. deleteProduct(String productId)
+- Deletes a product by its ID through the repository.
+
+8. searchProducts(String keyword)
+- Returns a list of products whose names contain the keyword, ignoring letter case, or an empty list if the keyword is blank or nothing matches.
