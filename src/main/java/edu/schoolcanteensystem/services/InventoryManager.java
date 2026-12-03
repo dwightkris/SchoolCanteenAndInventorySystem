@@ -152,4 +152,15 @@ public class InventoryManager {
         }
         return true;
     }
- }
+    //Retrieves products that have fallen below their minimum stock level
+    public List<Product> getLowStockProduct() {
+        List<Product> lowStockProduct = new ArrayList<>();
+
+        for (Product product : productRepository.readProductsList()) {
+            if (product.getStockQuantity() <= product.getMinimumStock()) {
+                lowStockProduct.add(product);
+            }
+        }
+        return lowStockProduct;
+    }
+  }
