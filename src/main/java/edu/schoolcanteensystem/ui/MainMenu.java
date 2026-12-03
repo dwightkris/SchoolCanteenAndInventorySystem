@@ -14,6 +14,7 @@ public class MainMenu {
 
     public static void displayMenu() {
         boolean running = true;
+
         while (running) {
             System.out.println(cyan + "==================================");
             System.out.println("       SCHOOL CANTEEN MENU");
@@ -27,12 +28,6 @@ public class MainMenu {
             System.out.println("----------------------------------");
             System.out.print(" Enter your choice: ");
             String choice = input.nextLine();
-            if (choice.equals("/adminaccess123")) {
-                AdminPanel.showDashboard();
-                AdminPanel.showAdminMainMenu();
-
-                continue;
-            }
 
             switch (choice) {
 
@@ -55,10 +50,13 @@ public class MainMenu {
                     System.out.println("\n==================================");
                     System.out.println("     THANK YOU FOR VISITING!");
                     System.out.println("==================================" + reset);
+                    running = false;
                     break;
                 }
-
-
+                case "/adminaccess123": {
+                    AdminPanel.showDashboard();
+                    AdminPanel.showAdminMainMenu(input);
+                }
                 default: {
                     System.out.println("Invalid choice. Please try again.");
                     break;

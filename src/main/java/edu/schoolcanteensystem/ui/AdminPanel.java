@@ -5,9 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class AdminPanel {
-    static Scanner input = new Scanner(System.in);
 
-    // ANSI colors and Scanner
+    // ANSI colors
     static String reset = "\u001B[0m";
     static String cyan = "\u001B[36m";
     static String yellow = "\u001B[33m";
@@ -30,7 +29,7 @@ public class AdminPanel {
         System.out.println("========================================");
     }
 
-    public static void showAdminMainMenu() {
+    public static void showAdminMainMenu(Scanner input) {
 
         boolean running = true;
 
