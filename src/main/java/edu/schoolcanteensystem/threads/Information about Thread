@@ -1,0 +1,28 @@
+
+To understand the model directory, please read this:
+
+This class handles the notification about low-stock products and notifies admins.
+
+InventoryManager.java
+This class handles inventory management and has 4 methods:
+
+restockProduct()
+The purpose of this method is to let the admins restock products, this method has validations such as valid quantity, and disregarding null products.
+The primary methods included in this method are:
+Calculating stock changes within inventory
+Updating product stock
+this checks whether there is a update in the stock
+Creating inventory log
+-
+Saving inventory log
+Saving inventory log whether there is a change
+Deducting stock log
+Deducting stock log and was used to check if there is deduction in the stock log
+Validating quantity
+
+Find product
+Check available stock
+Calculate new stock
+Updating product stock
+Create inventory log
+Save inventory log
