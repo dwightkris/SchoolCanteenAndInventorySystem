@@ -4,6 +4,7 @@ To understand the storage directory, please read this:
 
 ProductRepository class:
 - Handles the adding, removing, updating, reading, and searching of the product.csv. (Create, read, update, and delete operations)
+
 Methods used:
 1. readProductsList()
 - Verifies if product.csv exists. It returns an empty list if it does not.
