@@ -31,44 +31,55 @@ public class AdminPanel {
     }
 
     public static void showAdminMainMenu() {
-        System.out.println(red + "\n========================================");
-        System.out.println("              ADMIN PANEL");
-        System.out.println("========================================" + reset);
 
-        System.out.println(yellow + "  [1] " + reset + "Product Management");
-        System.out.println(yellow + "  [2] " + reset + "Product Variant Management");
-        System.out.println(yellow + "  [3] " + reset + "Inventory Management");
-        System.out.println(yellow + "  [4] " + reset + "Order Management");
-        System.out.println(yellow + "  [5] " + reset + "Sales and Reports");
-        System.out.println(yellow + "  [0] " + reset + "Exit");
+        boolean running = true;
 
-        System.out.println(red + "========================================" + reset);
-        System.out.print("  Enter your choice: ");
-        String choice = input.nextLine();
+        while (running) {
 
-        switch(choice) {
-            case "1": {
-                AdminMenuMethods.productManagmentMenu(input);
-            }
-            case "2": {
-                AdminMenuMethods.productVariantManagementMenu(input);
-            }
-            case "3": {
-                AdminMenuMethods.inventoryManagementMenu(input);
-            }
-            case "4": {
-                AdminMenuMethods.orderManagementMenu(input);
-            }
-            case "5": {
-                AdminMenuMethods.salesManagementMenu(input);
-            }
-            case "0": {
-                break;
+            System.out.println(red + "\n========================================");
+            System.out.println("              ADMIN PANEL");
+            System.out.println("========================================" + reset);
+
+            System.out.println(yellow + "  [1] " + reset + "Product Management");
+            System.out.println(yellow + "  [2] " + reset + "Product Variant Management");
+            System.out.println(yellow + "  [3] " + reset + "Inventory Management");
+            System.out.println(yellow + "  [4] " + reset + "Order Management");
+            System.out.println(yellow + "  [5] " + reset + "Sales and Reports");
+            System.out.println(yellow + "  [0] " + reset + "Exit");
+
+            System.out.println(red + "========================================" + reset);
+            System.out.print("  Enter your choice: ");
+            String choice = input.nextLine();
+
+            switch (choice) {
+                case "1": {
+                    AdminMenuMethods.productManagmentMenu(input);
+                    break;
+                }
+                case "2": {
+                    AdminMenuMethods.productVariantManagementMenu(input);
+                    break;
+                }
+                case "3": {
+                    AdminMenuMethods.inventoryManagementMenu(input);
+                    break;
+                }
+                case "4": {
+                    AdminMenuMethods.orderManagementMenu(input);
+                    break;
+                }
+                case "5": {
+                    AdminMenuMethods.salesManagementMenu(input);
+                    break;
+                }
+                case "0": {
+                    running = false;
+                    break;
+                }
+                default: {
+                    System.out.println("Invalid choice. Please try again.");
+                }
             }
         }
     }
-
-
-
-
 }
