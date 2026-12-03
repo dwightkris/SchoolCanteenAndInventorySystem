@@ -70,3 +70,49 @@ Methods used:
 
 3. addLog(InventoryLog log)
 - Adds a new inventory log to the CSV file if it isn't null and its ID isn't already used.
+
+
+
+OrderRepository Class:
+- Handles the create, read, update and delete (CRUD) operations for orders in order.csv.
+Methods used:
+1. findOrderById(String orderId)
+- Loads the orders from order.csv and returns them as a list.
+
+2. findOrderById(String orderId)
+- Finds a specific order by its ID and returns null if there's no match.
+
+3. addOrder(Order newOrder)
+- Adds a new order to the CSV file if it isn't null and its ID isn't already used.
+
+4. saveOrders(List<Order> orders)
+- Writes the header and the full list of orders to order.csv.
+
+5. updateOrder(String orderId, double newTotalAmount)
+- Changes the total amount of an existing order, as long as the new amount isn't negative.
+
+6. deleteOrder(String orderId)
+- Removes an order from order.csv using its ID.
+
+
+
+OrderItemRepository
+- Manages the individual items inside each order, saved in order_items.csv, including the product, chosen variant, quantity and unit price, with each item linked to its order through an order ID.
+Methods used:
+1. readOrderItems()
+- Loads the order items from order_items.csv and returns them as a list.
+
+2. saveOrderItems(List<OrderItem> items)
+- Writes the header and the full list of order items to order_items.csv.
+
+3. findOrderItemsById(String orderItemId)
+- Finds a specific order item by its ID and returns null if there's no match.
+
+4. addOrderItem(OrderItem orderItem)
+- Adds a new order item to the CSV file if it isn't null and its ID isn't already used.
+
+5. updateOrderItem(OrderItem updatedOrderItem)
+- Updates the quantity and unit price of an existing order item.
+
+6. deleteOrderItem(String orderItemId)
+- Removes an order item from order_items.csv using its ID.
