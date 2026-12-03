@@ -25,7 +25,7 @@ public class OrderService {
     }
 
     //retrieves order by Id
-    public boolean getOrderById(String orderId) {
+    public Order getOrderById(String orderId) {
         return orderRepository.findOrderById(orderId);
     }
 

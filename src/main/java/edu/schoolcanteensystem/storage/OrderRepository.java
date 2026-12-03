@@ -56,13 +56,13 @@ public class OrderRepository {
     }
 
     //Finds an order by Order ID
-    public boolean findOrderById(String orderId) {
+    public Order findOrderById(String orderId) {
         if (orderId == null || orderId.isBlank()) {
             return null;
         }
         List<Order> orders = readOrderList();
         for (Order order : orders) {
-            if (order.getOrderId().equals(orderId)) {
+            if (order.getOrderId().equalsIgnoreCase(orderId)) {
                 return order;
             }
         }
