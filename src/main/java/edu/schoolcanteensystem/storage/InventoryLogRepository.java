@@ -43,7 +43,7 @@ public class InventoryLogRepository {
                 logs.add(log);
 
             }
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Error loading inventory logs: " + e.getMessage());
         }
         return logs;
@@ -51,6 +51,9 @@ public class InventoryLogRepository {
 
     //Finds inventory log using its ID
     public InventoryLog findById(String logId) {
+        if (logId == null || logId.isBlank()) {
+            System.out.println("Log ID cannot be null or blank.");
+        }
         for (InventoryLog log : readInventoryLogs()) {
             if (log.getLogId().equalsIgnoreCase(logId)) {
                 return log;
@@ -67,7 +70,7 @@ public class InventoryLogRepository {
         }
         List<InventoryLog> logs = readInventoryLogs();
         for (InventoryLog existingLog : logs) {
-            if (findById(log.getLogId()) != null) {
+            if (existingLog.getLogId().equalsIgnoreCase(log.getLogId())) {
                 System.out.println("Error: Log ID already exists!");
                 return false;
             }
@@ -78,7 +81,7 @@ public class InventoryLogRepository {
             writer.write("logId,productId,changeType,quantityChanged,previousStock,newStock,logDate");
             writer.newLine();
 
-            for (InventoryLog existingLog : readInventoryLogs()) {
+            for (InventoryLog existingLog : logs) {
                 writer.write(existingLog.getLogId() + "," + existingLog.getProductId() + "," + existingLog.getChangeType() + "," + existingLog.getQuantityChanged() + "," + existingLog.getPreviousStock() + "," + existingLog.getNewStock() + "," + existingLog.getLogDate());
                 writer.newLine();
             }

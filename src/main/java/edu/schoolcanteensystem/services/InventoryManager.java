@@ -29,7 +29,7 @@ public class InventoryManager {
         for (InventoryLog log : logs) {
             String id = log.getLogId();
 
-            if (id != null && id.matches("LOG\\D+")) {
+            if (id != null && id.matches("LOG\\d+")) {
                 try {
                     int number = Integer.parseInt(id.substring(3));
                     highestId = Math.max(highestId, number);
@@ -90,7 +90,7 @@ public class InventoryManager {
         }
         //Check available stock
         int previousStock = product.getStockQuantity();
-        if (quantity < previousStock) {
+        if (quantity > previousStock) {
             System.out.println("Insufficient stock!");
             return false;
         }
