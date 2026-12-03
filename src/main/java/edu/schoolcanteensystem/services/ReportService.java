@@ -1,11 +1,13 @@
 package edu.schoolcanteensystem.services;
 
 
+import edu.schoolcanteensystem.models.Product;
 import edu.schoolcanteensystem.storage.OrderRepository;
 import edu.schoolcanteensystem.storage.OrderItemRepository;
 import edu.schoolcanteensystem.storage.ProductRepository;
 
 import java.time.*;
+import java.util.*;
 
 public class ReportService {
     private final OrderRepository orderRepository;
@@ -47,6 +49,24 @@ public class ReportService {
             }
         }
         return dailySales;
+    }
+    //getting inventory summary
+    public List<Product> getInventorySummary() {
+        return productRepository.readProductsList();
+    }
+
+    //Getting low stock report
+    public List<Product> getLowStockReport() {
+        List <Product> lowStockProducts = new ArrayList<>();
+
+        for (var product : productRepository.readProductsList()) {
+            if (product.getStockQuantity() <= product.getMinimumStock()) {
+                lowStockProducts.add(product);
+            }
+        }
+        return lowStockProducts;
+
+
     }
 
 }
