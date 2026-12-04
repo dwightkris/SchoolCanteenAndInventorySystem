@@ -15,7 +15,6 @@ public class AdminMenuMethods {
     //Initializing dependencies.
     private static final ProductRepository productRepository = new ProductRepository();
     private static final ProductService productService = new ProductService(productRepository);
-
     private static final ProductVariantRepository variantRepository = new ProductVariantRepository();
     private static final ProductVariantService variantService = new ProductVariantService(variantRepository);
 
@@ -307,13 +306,45 @@ public class AdminMenuMethods {
             System.out.println("[3] Add Product Variants");
             System.out.println("[4] Update Product Variant Information");
             System.out.println("[5] Delete Product Variant");
-            System.out.println("[6] Back to Main Menu");
+            System.out.println("[0] Back to Main Menu");
             System.out.println("================================");
 
             System.out.print("Enter your choice: ");
             String choice = input.nextLine();
-        }
 
+            switch (choice) {
+                case "1": {
+                    viewAllProductVariants();
+                    pause(input);
+                    break;
+                }
+                case "2": {
+                    searchVariants(input);
+                    pause(input);
+                    break;
+                }
+                case "3": {
+                    addVariant(input);
+                    pause(input);
+                    break;
+                }
+                case "4": {
+                    updateProductVariant(input);
+                    pause(input);
+                    break;
+                }
+                case "5": {
+                    deleteProductVariant(input);
+                    pause(input);
+                    break;
+                }
+                case "0": {
+                    running = false;
+                    break;
+                }
+
+            }
+        }
     }
 
     //Display individual product variant
@@ -329,7 +360,7 @@ public class AdminMenuMethods {
 
     //View all product variants
     private static void viewAllProductVariants() {
-        List<ProductVariant> variants = new ArrayList<>();
+        List<ProductVariant> variants = variantService.getAllVariants();
 
         if (variants.isEmpty()) {
             System.out.println("Product Variant is empty.");
@@ -391,15 +422,15 @@ public class AdminMenuMethods {
         System.out.println("Please enter a variant ID: ");
         String variantId = input.nextLine().trim();
 
-        List<ProductVariant> variants = variantService.getVariantByProductId(variantId);
+        ProductVariant variant = variantService.getVariantById(variantId);
 
-        if (variants == null) {
+        if (variant == null) {
             System.out.println("Variant cannot be empty.");
             return;
         }
 
         System.out.println("Current Variant Information: ");
-        displayProductVariant(variants);
+        displayProductVariant(variant);
         System.out.println("Leave a field blank to keep its current value.");
 
         System.out.println("Enter new Variant Name: ");
@@ -410,14 +441,54 @@ public class AdminMenuMethods {
 
         try {
             if (!newName.isEmpty()) {
+                variant.setVariantName(newName);
             }
             if (!newPrice.isEmpty()) {
                 double price = Double.parseDouble(newPrice);
 
-                if (price < 0) {
-                    System.out.println("Invalid price.");
+                if (!Double.isFinite(price) || price < 0) {
+                    System.out.println("Invalid price!");
+                    return;
                 }
+                variant.setPrice(price);
             }
+            if (variantService.updateVariant(variant)) {
+                System.out.println("Updating successful!");
+            } else {
+                System.out.println("Updating failed.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error updating variant: " + e.getMessage());
+        }
+    }
+    //Deleting product variant
+    private static void deleteProductVariant(Scanner input) {
+
+        System.out.println("\n========== DELETE PRODUCT VARIANT ==========");
+
+        System.out.print("Enter Variant ID: ");
+        String variantId = input.nextLine().trim();
+
+        ProductVariant variant = variantService.getVariantById(variantId);
+
+        if (variant == null) {
+            System.out.println("No product found.");
+            return;
+        }
+
+        displayProductVariant(variant);
+
+        System.out.println("Are you sure you want to delete this variant?: (y/n)");
+        String choice = input.nextLine().trim();
+
+        if (choice.equalsIgnoreCase("y")) {
+            if (variantService.deleteVariant(variantId)) {
+                System.out.println("Variant deletion successful!");
+            } else {
+                System.out.println("Failed to delete variant.");
+            }
+        } else {
+            System.out.println("Deletion cancelled.");
         }
     }
 
