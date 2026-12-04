@@ -52,7 +52,7 @@ public class AdminPanel {
 
             switch (choice) {
                 case "1": {
-                    AdminMenuMethods.productManagmentMenu(input);
+                    AdminMenuMethods.productManagementMenu(input);
                     break;
                 }
                 case "2": {

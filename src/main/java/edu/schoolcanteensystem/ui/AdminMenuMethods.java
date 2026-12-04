@@ -1,10 +1,12 @@
 package edu.schoolcanteensystem.ui;
 
+import edu.schoolcanteensystem.models.ProductVariant;
+import edu.schoolcanteensystem.services.ProductVariantService;
 import edu.schoolcanteensystem.storage.ProductRepository;
 import edu.schoolcanteensystem.models.Product;
 import edu.schoolcanteensystem.services.ProductService;
+import edu.schoolcanteensystem.storage.ProductVariantRepository;
 
-import java.sql.SQLOutput;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -13,6 +15,10 @@ public class AdminMenuMethods {
     //Initializing dependencies.
     private static final ProductRepository productRepository = new ProductRepository();
     private static final ProductService productService = new ProductService(productRepository);
+
+    private static final ProductVariantRepository variantRepository = new ProductVariantRepository();
+    private static final ProductVariantService variantService = new ProductVariantService(variantRepository);
+
 
     //ProductManagementMenu
     public static void productManagementMenu(Scanner input) {
@@ -178,7 +184,7 @@ public class AdminMenuMethods {
         String productId = readRequired(input, "Enter Product ID: ");
         String productName = readRequired(input, "Enter Product Name: ");
         String category = readRequired(input, "Enter Category: ");
-        int unitPrice = readInt(input, "How much will this sell for?: ");
+        double unitPrice = readDouble(input, "How much will this sell for?: ");
         int stockQuantity = readInt(input, "Enter stock quantity: ");
         int minimumQuantity = readInt(input, "Enter minimum quantity: ");
 
@@ -194,6 +200,7 @@ public class AdminMenuMethods {
             System.out.println("Error adding product: " + e.getMessage());
         }
     }
+
     //Update product
     private static void updateProduct(Scanner input) {
         System.out.println("============ Updating a Product =============");
@@ -256,6 +263,7 @@ public class AdminMenuMethods {
             System.out.println("Invalid product information: " + e.getMessage());
         }
     }
+
     //Deleting product method
     private static void deleteProduct(Scanner input) {
         System.out.println("=============== Deleting a Product ===============");
@@ -285,6 +293,7 @@ public class AdminMenuMethods {
         }
     }
 
+    //ProductVariant menu
     public static void productVariantManagementMenu(Scanner input) {
 
         boolean running = true;
@@ -303,9 +312,115 @@ public class AdminMenuMethods {
 
             System.out.print("Enter your choice: ");
             String choice = input.nextLine();
+        }
 
+    }
+
+    //Display individual product variant
+    private static void displayProductVariant(ProductVariant variant) {
+
+        System.out.println("----------------------------------------");
+        System.out.println("Variant ID   : " + variant.getVariantId());
+        System.out.println("Product ID   : " + variant.getProductId());
+        System.out.println("Variant Name : " + variant.getVariantName());
+        System.out.printf("Price        : PHP %.2f%n", variant.getPrice());
+        System.out.println("----------------------------------------");
+    }
+
+    //View all product variants
+    private static void viewAllProductVariants() {
+        List<ProductVariant> variants = new ArrayList<>();
+
+        if (variants.isEmpty()) {
+            System.out.println("Product Variant is empty.");
+            return;
+        }
+        System.out.println("\n============= Product Variants =============");
+
+        for (ProductVariant variant : variants) {
+            displayProductVariant(variant);
         }
     }
+
+    //Search for variants
+    private static void searchVariants(Scanner input) {
+        System.out.println("\n============= Searching for variant =============");
+        System.out.println("Enter variant name: ");
+        String variantName = input.nextLine().trim();
+
+        List<ProductVariant> results = variantService.searchVariants(variantName);
+
+        if (results.isEmpty()) {
+            System.out.println("No matching variants are found.");
+            return;
+        }
+
+        System.out.println("\n============ SEARCH RESULTS ============");
+        for (ProductVariant variant : results) {
+            displayProductVariant(variant);
+        }
+    }
+
+    //Adding variant
+    private static void addVariant(Scanner input) {
+
+        System.out.println("\n========== ADDING PRODUCT VARIANT ==========");
+
+        String variantId = readRequired(input, "Enter Variant ID: ");
+        String productId = readRequired(input, "Enter Parent Product ID: ");
+        String variantName = readRequired(input, "Enter Variant Name: ");
+        double price = readDouble(input, "Enter Variant Price: ");
+
+        try {
+            ProductVariant variant = new ProductVariant(variantId, productId, variantName, price);
+
+            if (variantService.addProductVariant(variant)) {
+                System.out.println("Product variant successfully added!");
+            } else {
+                System.out.println("Failed to add Product variant.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    //Updating Product variant
+    private static void updateProductVariant(Scanner input) {
+        System.out.println("\n========== UPDATING PRODUCT VARIANT ==========");
+
+        System.out.println("Please enter a variant ID: ");
+        String variantId = input.nextLine().trim();
+
+        List<ProductVariant> variants = variantService.getVariantByProductId(variantId);
+
+        if (variants == null) {
+            System.out.println("Variant cannot be empty.");
+            return;
+        }
+
+        System.out.println("Current Variant Information: ");
+        displayProductVariant(variants);
+        System.out.println("Leave a field blank to keep its current value.");
+
+        System.out.println("Enter new Variant Name: ");
+        String newName = input.nextLine().trim();
+
+        System.out.println("Enter new Price: ");
+        String newPrice = input.nextLine().trim();
+
+        try {
+            if (!newName.isEmpty()) {
+            }
+            if (!newPrice.isEmpty()) {
+                double price = Double.parseDouble(newPrice);
+
+                if (price < 0) {
+                    System.out.println("Invalid price.");
+                }
+            }
+        }
+    }
+
 
     public static void inventoryManagementMenu(Scanner input) {
         //inventorymanagementMenu method
@@ -324,3 +439,4 @@ public class AdminMenuMethods {
         input.nextLine();
     }
 }
+

@@ -26,7 +26,7 @@ public class ProductVariant {
     }
 
     //Getters and Setters
-    public String getVariantId() {
+    public String getVariantId()  {
         return variantId;
     }
 

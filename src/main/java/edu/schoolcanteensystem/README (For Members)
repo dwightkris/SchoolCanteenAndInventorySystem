@@ -11,7 +11,7 @@ Concepts going to be used:
 
 Project Structure
 src
-- Includes all the classes, logics, and the whole source code. (Source code is on Main).
+- Includes all the classes, logics, and the whole source code. (Source code is on MainScreem).
 
 models
 - Includes all the classes that represents the product, prices, etc. (system entities).

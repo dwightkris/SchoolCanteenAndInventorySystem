@@ -1,4 +1,4 @@
-productId,productName,category,unitPrice,stockQuantity,minimumQuantity
+productId,productName,category,price,stockQuantity,minimumQuantity
 P001,Rice Meal,Meals,55.0,30,5
 P003,Sinigang,Main Course,45.0,30,10
 P004,Tinola,Main Course,50.0,30,10
