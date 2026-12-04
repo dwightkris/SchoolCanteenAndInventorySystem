@@ -6,7 +6,10 @@ import edu.schoolcanteensystem.storage.ProductRepository;
 import edu.schoolcanteensystem.models.Product;
 import edu.schoolcanteensystem.services.ProductService;
 import edu.schoolcanteensystem.storage.ProductVariantRepository;
+import edu.schoolcanteensystem.services.InventoryManager;
+import edu.schoolcanteensystem.storage.InventoryLogRepository;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -15,8 +18,12 @@ public class AdminMenuMethods {
     //Initializing dependencies.
     private static final ProductRepository productRepository = new ProductRepository();
     private static final ProductService productService = new ProductService(productRepository);
+
     private static final ProductVariantRepository variantRepository = new ProductVariantRepository();
     private static final ProductVariantService variantService = new ProductVariantService(variantRepository);
+
+    private static final InventoryLogRepository inventoryLogRepository = new InventoryLogRepository(Path.of("data", "inventory_logs.csv"));
+    private static final InventoryManager inventoryManager = new InventoryManager(productRepository, inventoryLogRepository);
 
 
     //ProductManagementMenu
@@ -112,6 +119,25 @@ public class AdminMenuMethods {
 
                 if (number < 0) {
                     System.out.println("Please enter a non-negative number!");
+                } else {
+                    return number;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number. Please try again.");
+            }
+        }
+    }
+
+    private static int readPositiveInt(Scanner input, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String value = input.nextLine().trim();
+
+            try {
+                int number = Integer.parseInt(value);
+
+                if (number <= 0) {
+                    System.out.println("Please enter a number greater than zero!");
                 } else {
                     return number;
                 }
@@ -351,11 +377,12 @@ public class AdminMenuMethods {
     }
 
     //Display individual product variant
-    private static void displayProductVariant(ProductVariant variant) {
+    private static void displayProductVariant(ProductVariant variant, Product product) {
 
         System.out.println("----------------------------------------");
         System.out.println("Variant ID   : " + variant.getVariantId());
         System.out.println("Product ID   : " + variant.getProductId());
+        System.out.println("Product Name   : " + product.getProductName());
         System.out.println("Variant Name : " + variant.getVariantName());
         System.out.printf("Price        : PHP %.2f%n", variant.getPrice());
         System.out.println("----------------------------------------");
@@ -372,7 +399,11 @@ public class AdminMenuMethods {
         System.out.println("\n============= Product Variants =============");
 
         for (ProductVariant variant : variants) {
-            displayProductVariant(variant);
+            Product product = productService.getProductById(variant.getProductId());
+
+            if (product != null) {
+                displayProductVariant(variant, product);
+            }
         }
     }
 
@@ -391,7 +422,10 @@ public class AdminMenuMethods {
 
         System.out.println("\n============ SEARCH RESULTS ============");
         for (ProductVariant variant : results) {
-            displayProductVariant(variant);
+            Product product = productService.getProductById(variant.getProductId());
+            if (product != null) {
+                displayProductVariant(variant, product);
+            }
         }
     }
 
@@ -443,6 +477,10 @@ public class AdminMenuMethods {
         String newPrice = input.nextLine().trim();
 
         try {
+            if (newName.isEmpty() && newPrice.isEmpty()) {
+                System.out.println("No changes were made.");
+                return;
+            }
             if (newName.contains(",")) {
                 System.out.println("Commas are not allowed in variant names.");
                 return;
@@ -469,6 +507,7 @@ public class AdminMenuMethods {
             System.out.println("Error updating variant: " + e.getMessage());
         }
     }
+
     //Deleting product variant
     private static void deleteProductVariant(Scanner input) {
 
@@ -502,7 +541,110 @@ public class AdminMenuMethods {
 
 
     public static void inventoryManagementMenu(Scanner input) {
-        //inventorymanagementMenu method
+        boolean running = true;
+
+        while (running) {
+
+            System.out.println("\n================================");
+            System.out.println("       INVENTORY MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("[1] View Inventory");
+            System.out.println("[2] Restock Product");
+            System.out.println("[3] Deduct Stock");
+            System.out.println("[4] Adjust Stock");
+            System.out.println("[5] View Low-Stock Products");
+            System.out.println("[6] View Inventory Logs");
+            System.out.println("[0] Back to Main Menu");
+            System.out.println("================================");
+
+            System.out.print("Enter your choice: ");
+            String choice = input.nextLine();
+
+            switch (choice) {
+                case "1":
+                    //viewInventory();
+                    pause(input);
+                    break;
+
+                case "2":
+                    //restockProduct(input);
+                    pause(input);
+                    break;
+
+                case "3":
+                    //deductStock(input);
+                    pause(input);
+                    break;
+
+                case "4":
+                    //adjustStock(input);
+                    pause(input);
+                    break;
+
+                case "5":
+                    //viewLowStockProducts();
+                    pause(input);
+                    break;
+
+                case "6":
+                    //viewInventoryLogs();
+                    pause(input);
+                    break;
+
+                case "0":
+                    running = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+                    pause(input);
+                    break;
+            }
+        }
+    }
+
+    //Inventory management methods
+    private static void viewAllInventory() {
+        List<Product> items = productService.getAllProducts();
+
+        if (items == null) {
+            System.out.println("\nNo products found.");
+        }
+        System.out.println("\n============================== INVENTORY =================================");
+        System.out.printf("%-10s %-22s %-12s %-12s %-12s%n",
+                "ID", "Product", "Stock", "Minimum", "Status");
+        System.out.println("----------------------------------------------------------------------------");
+
+        for (Product product : items) {
+            String status = product.getStockQuantity() <= product.getMinimumStock()
+                    ? "LOW STOCK" : "In Stock";
+
+            System.out.printf("%-10s %-22s %-12d %-12d %-12s%n", product.getProductId(), product.getProductName(), product.getStockQuantity(), product.getMinimumStock(), status);
+        }
+    }
+    //Restocking method
+    private static void restockProduct(Scanner input) {
+        System.out.println("\n========== RESTOCK PRODUCT ==========");
+
+        String productId = readRequired(input, "Enter Product ID: ");
+
+        Product product = productService.getProductById(productId);
+
+        if (product == null) {
+            System.out.println("Product not found");
+            return;
+        }
+        System.out.println("Product: " + product.getProductName());
+        System.out.println("Current stock available: " + product.getStockQuantity());
+
+        int quantity = readPositiveInt(input, "Enter quantity to add: ");
+
+        if (inventoryManager.restockProduct(productId, quantity)) {
+            System.out.println("Restocking successful!");
+            System.out.println("New stock: " + productService.getProductById(productId).getStockQuantity());
+        } else {
+            System.out.println("\nRestocking failed.");
+        }
     }
 
     public static void orderManagementMenu(Scanner input) {
