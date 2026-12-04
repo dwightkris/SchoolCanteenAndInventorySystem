@@ -1,2 +1,77 @@
 
 To understand the ui directory, please read this:
+
+AdminMenuMethods Class
+- Provides the admin's console menus, including a working product management menu and other menus that are still unfinished.
+Methods used:
+1. productManagementMenu(Scanner input)
+- Displays the product management options and runs the chosen action until the user selects 0.
+
+2. readRequired(Scanner input, String prompt)
+- Asks for text until the user enters a value that isn't empty and has no commas.
+
+3. readDouble(Scanner input, String prompt)
+- Asks for input until the user enters a valid, non-negative decimal number.
+
+4. readInt(Scanner input, String prompt)
+- Asks for input until the user enters a valid, non-negative whole number.
+
+5. displayProduct(Product product)
+- Displays the full details of a single product.
+
+6. viewAllProducts()
+- Displays all products in a table.
+
+7. searchProducts(Scanner input)
+- Asks for a keyword and displays the products whose names match it.
+
+8. addProduct(Scanner input)
+- Collects a new product's details from the user and adds it through ProductService.
+
+9. updateProduct(Scanner input)
+- Finds a product by its ID and updates its details, keeping the current value of any field left blank.
+
+10. deleteProduct(Scanner input)
+- Finds a product by its ID and deletes it after the user confirms.
+
+11. productVariantManagementMenu(Scanner input)
+- Displays the product variant options, but their actions aren't implemented yet.
+
+12. inventoryManagementMenu(Scanner input)
+- Reserved for inventory management and not yet implemented.
+
+13. orderManagementMenu(Scanner input)
+- Reserved for order management and not yet implemented.
+
+14. salesManagementMenu(Scanner input)
+- Reserved for sales management and not yet implemented.
+
+15. pause(Scanner input)
+- Waits for the user to press Enter before continuing.
+
+
+
+AdminPanel Class
+- Displays the admin dashboard and main menu in the console, using ANSI codes to add color.
+Methods used:
+1. showDashboard()
+- Displays the admin dashboard with the current date and time, while the product, stock and sales figures are fixed at zero for now.
+
+2. showAdminMainMenu(Scanner input)
+- Displays the main menu and opens the selected management section until the user selects 0.
+
+
+
+MainMenu Class
+- Displays the school canteen's main menu in the console and gives access to the admin panel through a hidden code.
+Methods used:
+1. displayMenu()
+- Repeatedly shows the Main Course, Drinks, Snacks and Exit options until the user selects 0, although the three food menus only print an opening message for now.
+
+
+
+MainScreen Class
+- Serves as the intended starting point of the program, although it doesn't do anything yet.
+Methods used:
+1. main(String[] args)
+- The method where the program is meant to start, which is currently empty.
