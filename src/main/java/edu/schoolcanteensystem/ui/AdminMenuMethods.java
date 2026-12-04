@@ -443,11 +443,16 @@ public class AdminMenuMethods {
         String newPrice = input.nextLine().trim();
 
         try {
+            if (newName.contains(",")) {
+                System.out.println("Commas are not allowed in variant names.");
+                return;
+            }
             if (!newName.isEmpty()) {
                 variant.setVariantName(newName);
             }
             if (!newPrice.isEmpty()) {
                 double price = Double.parseDouble(newPrice);
+
 
                 if (!Double.isFinite(price) || price < 0) {
                     System.out.println("Invalid price!");
