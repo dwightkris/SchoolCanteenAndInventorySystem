@@ -342,7 +342,10 @@ public class AdminMenuMethods {
                     running = false;
                     break;
                 }
-
+                default: {
+                    System.out.println("Invalid choice");
+                    break;
+                }
             }
         }
     }
