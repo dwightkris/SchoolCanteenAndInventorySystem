@@ -197,7 +197,7 @@ public class ProductRepository {
                 Files.createDirectories(filePath.getParent());
             }
             try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
-                writer.write("productId,productName,category,price,stockQuantity,minimumQuantity");
+                writer.write("productId,productName,category,price,stockQuantity,minimumStock");
                 writer.newLine();
 
                 for (Product p : products) {
@@ -239,11 +239,12 @@ public class ProductRepository {
 
         boolean saved = saveProduct(products);
         if (saved) {
-            // Cascade delete associated variants to prevent orphaned records
             ProductVariantRepository variantRepo = new ProductVariantRepository();
-            variantRepo.deleteProductVariantsByProductId(productId);
-            return true;
+            if (!variantRepo.deleteProductVariantsByProductId(productId)) {
+                System.out.println("Warning: Product deleted, but its variants could not be removed!");
+                return false;
+            }
         }
-        return false;
+        return true;
     }
 }

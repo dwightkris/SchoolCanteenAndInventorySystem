@@ -56,6 +56,7 @@ public class MainMenu {
                 case "/adminaccess123": {
                     AdminPanel.showDashboard();
                     AdminPanel.showAdminMainMenu(input);
+                    break;
                 }
                 default: {
                     System.out.println("Invalid choice. Please try again.");

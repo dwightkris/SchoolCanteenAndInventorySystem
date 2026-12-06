@@ -147,7 +147,7 @@ public class ProductVariantRepository {
                 Files.createDirectories(filePath.getParent());
             }
             try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
-                writer.write("variantId,productId,variantName,price");
+                writer.write("variantId,productId,variantName,unitPrice");
                 writer.newLine();
 
                 for (ProductVariant pv : productVariants) {

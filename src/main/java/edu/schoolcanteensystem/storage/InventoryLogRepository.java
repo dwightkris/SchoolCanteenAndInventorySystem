@@ -35,15 +35,17 @@ public class InventoryLogRepository {
 
                 String[] data = line.split(",", -1);
 
-                if (data.length != 7) {
-                    System.out.println("Invalid inventory log row: " + line);
-                    continue;
+                try {
+                    InventoryLog log = new InventoryLog(data[0].trim(), data[1].trim(), data[2].trim(),
+                            Integer.parseInt(data[3].trim()), Integer.parseInt(data[4].trim()),
+                            Integer.parseInt(data[5].trim()), LocalDateTime.parse(data[6].trim()));
+                    logs.add(log);
+                } catch (NumberFormatException | java.time.format.DateTimeParseException e) {
+                    System.out.println("Invalid inventory log data in row: " + line + " - " + e.getMessage());
                 }
-                InventoryLog log = new InventoryLog(data[0], data[1], data[2], Integer.parseInt(data[3]), Integer.parseInt(data[4]), Integer.parseInt(data[5]), LocalDateTime.parse(data[6]));
-                logs.add(log);
 
             }
-        } catch (IOException | NumberFormatException e) {
+        } catch (IOException e) {
             System.out.println("Error loading inventory logs: " + e.getMessage());
         }
         return logs;

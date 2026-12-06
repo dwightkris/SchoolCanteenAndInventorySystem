@@ -14,13 +14,27 @@ public class Product {
         if (productId == null || productId.isBlank()) {
             throw new IllegalArgumentException("Product ID cannot be null or blank!");
         }
+        if (productName == null || productName.isBlank()) {
+            throw new IllegalArgumentException("Product name cannot be null or blank");
+        }
+        if (category == null || category.isBlank()) {
+            throw new IllegalArgumentException("Category cannot be null or blank");
+        }
+        if (price < 0 || !Double.isFinite(price)) {
+            throw new IllegalArgumentException("Price must be a valid non-negative number.");
+        }
+        if (stockQuantity < 0) {
+            throw new IllegalArgumentException("Stock quantity cannot be negative");
+        }
+        if (minimumStock < 0) {
+            throw new IllegalArgumentException("Minimum stock cannot be negative");
+        }
         this.productId = productId;
         this.productName = productName;
         this.category = category;
         this.price = price;
         this.stockQuantity = stockQuantity;
         this.minimumStock = minimumStock;
-
     }
 
     //Getters and Setters
