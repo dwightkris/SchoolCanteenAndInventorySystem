@@ -35,7 +35,7 @@ Methods used:
 - Finds a product by its ID and deletes it after the user confirms.
 
 11. productVariantManagementMenu(Scanner input)
-- Displays the product variant options, but their actions aren't implemented yet.
+- Displays the product variant options and runs the chosen action until the user selects 0.
 
 12. inventoryManagementMenu(Scanner input)
 - Reserved for inventory management and not yet implemented.
@@ -49,6 +49,23 @@ Methods used:
 15. pause(Scanner input)
 - Waits for the user to press Enter before continuing.
 
+16. displayProductVariant(ProductVariant variant)
+- Displays the variant ID, product ID, name and price of a single variant.
+
+17. viewAllProductVariants()
+- Displays all saved product variants, or a message if there are none.
+
+18. searchVariants(Scanner input)
+- Asks for a variant name and displays the matching results from ProductVariantService.
+
+19. addVariant(Scanner input)
+- Collects a new variant's details from the user and adds it through ProductVariantService.
+
+20. updateProductVariant(Scanner input)
+- Finds a variant by its ID and updates its name or price, keeping the current value of any field left blank.
+
+21. deleteProductVariant(Scanner input)
+- Finds a variant by its ID and deletes it after the user confirms.
 
 
 AdminPanel Class
