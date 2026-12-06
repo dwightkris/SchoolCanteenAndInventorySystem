@@ -585,7 +585,7 @@ public class AdminMenuMethods {
             System.out.println("\n================================");
             System.out.println("       INVENTORY MANAGEMENT");
             System.out.println("================================");
-            System.out.println("[1] View Inventory");
+            System.out.println("[1] View all Inventory");
             System.out.println("[2] Restock Product");
             System.out.println("[3] Deduct Stock");
             System.out.println("[4] Adjust Stock");
@@ -599,12 +599,12 @@ public class AdminMenuMethods {
 
             switch (choice) {
                 case "1":
-                    //viewInventory();
+                    viewAllInventory();
                     pause(input);
                     break;
 
                 case "2":
-                    //restockProduct(input);
+                    restockProduct(input);
                     pause(input);
                     break;
 

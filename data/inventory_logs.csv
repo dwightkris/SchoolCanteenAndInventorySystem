@@ -1,1 +1,2 @@
 logId,productId,changeType,quantityChanged,previousStock,newStock,logDate
+LOG001,p023,RESTOCK,3,30,33,2026-12-06T22:34:30.284379623

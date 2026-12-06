@@ -117,7 +117,7 @@ public class OrderRepository {
                 return saveOrders(orders);
             }
         }
-        System.out.println("Error: Order ID: " + orderId + "does not exist!");
+        System.out.println("Error: Order ID: " + orderId + " does not exist!");
         return false;
     }
 
@@ -139,7 +139,7 @@ public class OrderRepository {
                 return saveOrders(orders);
             }
         }
-        System.out.println("Error: Order ID: " + orderId + "does not exist!");
+        System.out.println("Error: Order ID: " + orderId + " does not exist!");
         return false;
     }
 }
