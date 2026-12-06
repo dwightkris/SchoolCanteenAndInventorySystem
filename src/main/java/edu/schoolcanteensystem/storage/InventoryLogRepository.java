@@ -34,6 +34,10 @@ public class InventoryLogRepository {
                 }
 
                 String[] data = line.split(",", -1);
+                if (data.length != 7) {
+                    System.out.println("Invalid inventory log row: " + line);
+                    continue;
+                }
 
                 try {
                     InventoryLog log = new InventoryLog(data[0].trim(), data[1].trim(), data[2].trim(),

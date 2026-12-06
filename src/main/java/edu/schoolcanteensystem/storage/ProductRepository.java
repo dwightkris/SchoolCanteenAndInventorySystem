@@ -238,12 +238,13 @@ public class ProductRepository {
         }
 
         boolean saved = saveProduct(products);
-        if (saved) {
-            ProductVariantRepository variantRepo = new ProductVariantRepository();
-            if (!variantRepo.deleteProductVariantsByProductId(productId)) {
-                System.out.println("Warning: Product deleted, but its variants could not be removed!");
-                return false;
-            }
+        if (!saved) {
+            return false;
+        }
+        ProductVariantRepository variantRepo = new ProductVariantRepository();
+        if (!variantRepo.deleteProductVariantsByProductId(productId)) {
+            System.out.println("Warning: Product deleted, but its variants could not be removed!");
+            return false;
         }
         return true;
     }
