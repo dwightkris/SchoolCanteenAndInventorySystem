@@ -45,8 +45,8 @@ public class ProductVariant {
         this.variantName = variantName;
     }
     public void setPrice (double price) {
-        if (price < 0) {
-            throw new IllegalArgumentException("Invalid Price. Price cannot be negative");
+        if (price < 0 || Double.isFinite(price)) {
+            throw new IllegalArgumentException("Invalid Price. Price cannot be negative or be an non-integer number!");
         }
         this.price = price;
     }
