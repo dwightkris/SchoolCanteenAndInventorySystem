@@ -1,5 +1,6 @@
 package edu.schoolcanteensystem.ui;
 
+import edu.schoolcanteensystem.models.InventoryLog;
 import edu.schoolcanteensystem.models.ProductVariant;
 import edu.schoolcanteensystem.services.ProductVariantService;
 import edu.schoolcanteensystem.storage.ProductRepository;
@@ -609,22 +610,22 @@ public class AdminMenuMethods {
                     break;
 
                 case "3":
-                    //deductStock(input);
+                    deductStock(input);
                     pause(input);
                     break;
 
                 case "4":
-                    //adjustStock(input);
+                    adjustStock(input);
                     pause(input);
                     break;
 
                 case "5":
-                    //viewLowStockProducts();
+                    viewAllLowStock();
                     pause(input);
                     break;
 
                 case "6":
-                    //viewInventoryLogs();
+                    viewInventoryLogs();
                     pause(input);
                     break;
 
@@ -686,17 +687,105 @@ public class AdminMenuMethods {
         }
     }
 
-    public static void orderManagementMenu(Scanner input) {
-        //OrdermanagementMenu method
+    //Deducting stock method
+    private static void deductStock(Scanner input) {
+        System.out.println("\n========== DEDUCT STOCK ==========");
+
+        String productId = readRequired(input, "Enter Product ID: ");
+
+        Product product = productService.getProductById(productId);
+
+        if (product == null) {
+            System.out.println("Product not found.");
+            return;
+        }
+        System.out.println("Product: " + product.getProductName());
+        System.out.println("Current stock available: " + product.getStockQuantity());
+
+        int quantity = readPositiveInt(input, "Enter quantity to deduct: ");
+
+        if (inventoryManager.deductStock(productId, quantity)) {
+            System.out.println("Stock deduction successful!");
+            System.out.println("New stock: " + productService.getProductById(productId).getStockQuantity());
+        } else {
+            System.out.println("\nStock deduction failed.");
+        }
     }
 
-    public static void salesManagementMenu(Scanner input) {
-        //salesManagmentMenu method
+
+    //Adjusting product method
+    private static void adjustStock(Scanner input) {
+        System.out.println("\n========== ADJUST STOCK ==========");
+
+        String productId = readRequired(input, "Enter Product ID: ");
+
+        Product product = productService.getProductById(productId);
+
+        if (product == null) {
+            System.out.println("Product is not found");
+        }
+        System.out.println("Product: " + product.getProductName());
+        System.out.println("Current stock: " + product.getStockQuantity());
+
+        int newStock = readPositiveInt(input, "Enter the correct stock quantity: ");
+
+        if (newStock == product.getStockQuantity()) {
+            System.out.println("Current stock is already the same!");
+            return;
+        }
+
+        if (inventoryManager.adjustStock(productId, newStock)) {
+            System.out.println("Stock adjusted successfully!");
+            System.out.println("New stock: " + productService.getProductById(productId).getStockQuantity());
+        } else {
+            System.out.println("\nStock adjusting failed.");
+        }
     }
 
-    public static void pause(Scanner input) {
-        System.out.println("Please press ENTER to continue...");
-        input.nextLine();
+    //View all low-stock products method
+    private static void viewAllLowStock() {
+        List<Product> lowStock = inventoryManager.getLowStockProduct();
+
+        if (lowStock.isEmpty()) {
+            System.out.println("\nNo low-stock product at the moment.");
+            return;
+        }
+        System.out.println("\n============= LOW-STOCK PRODUCTS =============");
+        for (Product product : lowStock) {
+            displayProduct(product);
+        }
     }
-}
+
+    //Viewing inventory logs method
+    private static void viewInventoryLogs() {
+        List<InventoryLog> logs = inventoryLogRepository.readInventoryLogs();
+
+        if (logs.isEmpty()) {
+            System.out.println("Inventory logs is empty!");
+            return;
+        }
+        System.out.println("\n=========================== INVENTORY LOGS ===========================");
+        System.out.printf("%-8s %-10s %-12s %-8s %-8s %-8s %-20s%n", "Log", "Product", "Type", "Change", "Before", "After", "Date");
+        System.out.println("----------------------------------------------------------------------");
+
+        for (InventoryLog log : logs) {
+            System.out.printf("%-8s %-10s %-12s %-8d %-8d %-8d %-20s%n",
+                    log.getLogId(), log.getProductId(), log.getChangeType(), log.getQuantityChanged(), log.getPreviousStock(), log.getNewStock(), log.getLogDate());
+        }
+    }
+
+
+        public static void orderManagementMenu (Scanner input){
+            //OrdermanagementMenu method
+        }
+
+        public static void salesManagementMenu (Scanner input){
+            //salesManagmentMenu method
+        }
+
+        public static void pause (Scanner input){
+            System.out.println("Please press ENTER to continue...");
+            input.nextLine();
+        }
+    }
 
