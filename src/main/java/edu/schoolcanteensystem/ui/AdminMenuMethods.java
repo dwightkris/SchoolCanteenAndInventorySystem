@@ -723,11 +723,12 @@ public class AdminMenuMethods {
 
         if (product == null) {
             System.out.println("Product is not found");
+            return;
         }
         System.out.println("Product: " + product.getProductName());
         System.out.println("Current stock: " + product.getStockQuantity());
 
-        int newStock = readPositiveInt(input, "Enter the correct stock quantity: ");
+        int newStock = readInt(input, "Enter the correct stock quantity: ");
 
         if (newStock == product.getStockQuantity()) {
             System.out.println("Current stock is already the same!");
