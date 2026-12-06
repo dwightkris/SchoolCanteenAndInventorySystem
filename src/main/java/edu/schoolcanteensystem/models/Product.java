@@ -55,8 +55,8 @@ public class Product {
     }
 
     public void setPrice(double price) {
-        if (price < 0) {
-            throw new IllegalArgumentException("Price cannot be negative.");
+        if (price < 0 || Double.isFinite(price)) {
+            throw new IllegalArgumentException("Price cannot be negative or a non-integer number.");
         }
         this.price = price;
     }
