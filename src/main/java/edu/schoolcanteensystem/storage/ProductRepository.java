@@ -155,7 +155,7 @@ public class ProductRepository {
             System.out.println("Product fields cannot contain commas!");
             return false;
         }
-        if (product.getPrice() < 0 || Double.isFinite(product.getPrice())) {
+        if (product.getPrice() < 0 || !Double.isFinite(product.getPrice())) {
             System.out.println("Price cannot be negative or a invalid number!");
             return false;
         }

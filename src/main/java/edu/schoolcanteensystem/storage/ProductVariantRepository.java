@@ -112,8 +112,8 @@ public class ProductVariantRepository {
             System.out.println("Variant fields cannot contain commas.");
             return false;
         }
-        if (variant.getPrice() < 0) {
-            System.out.println("Price cannot be negative.");
+        if (variant.getPrice() < 0 || !Double.isFinite(variant.getPrice())) {
+            System.out.println("Price cannot be negative and must be a finite.");
             return false;
         }
 
@@ -184,7 +184,7 @@ public class ProductVariantRepository {
             System.out.println("Variant fields cannot contain commas.");
             return false;
         }
-        if (variant.getPrice() < 0 || Double.isFinite(variant.getPrice())) {
+        if (variant.getPrice() < 0 || !Double.isFinite(variant.getPrice())) {
             System.out.println("Price cannot be negative or be an invalid integer!");
             return false;
         }
