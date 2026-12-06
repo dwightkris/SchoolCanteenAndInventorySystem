@@ -67,7 +67,7 @@ public class InventoryManager {
             return false;
         }
         //Create inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),productId,"RESTOCK",quantity,previousStock,newStock,LocalDateTime.now());
+        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"RESTOCK",quantity,previousStock,newStock,LocalDateTime.now());
         //Saving inventory log
         if (!inventoryLogRepository.addLog(log)) {
             System.out.println("Warning: Stock has been updated, but inventory log could not be saved!");
@@ -103,7 +103,7 @@ public class InventoryManager {
             return false;
         }
         //Create inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),productId,"SALE",-quantity,previousStock,newStock,LocalDateTime.now());
+        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"SALE",-quantity,previousStock,newStock,LocalDateTime.now());
 
         //Save inventory log
         if (!inventoryLogRepository.addLog(log)) {
@@ -143,7 +143,7 @@ public class InventoryManager {
             return false;
         }
         //Creating inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),productId,"ADJUSTMENT",quantityChanged,previousStock,adjustedStock,LocalDateTime.now());
+        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"ADJUSTMENT",quantityChanged,previousStock,adjustedStock,LocalDateTime.now());
 
         //Save inventory log
         if (!inventoryLogRepository.addLog(log)) {
