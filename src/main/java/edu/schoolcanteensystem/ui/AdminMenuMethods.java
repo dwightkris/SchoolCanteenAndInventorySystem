@@ -10,7 +10,6 @@ import edu.schoolcanteensystem.services.InventoryManager;
 import edu.schoolcanteensystem.storage.InventoryLogRepository;
 
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.*;
 
 public class AdminMenuMethods {
@@ -68,6 +67,10 @@ public class AdminMenuMethods {
                 }
                 case "0": {
                     running = false;
+                    break;
+                }
+                default: {
+                    System.out.println("Invalid choice. Please try again.");
                     break;
                 }
             }
@@ -167,7 +170,9 @@ public class AdminMenuMethods {
 
         if (products.isEmpty()) {
             System.out.println("\nNo products found.");
+            return;
         }
+
         System.out.println("\n============================== PRODUCT LIST =============================================");
         System.out.printf("%-10s %-20s %-15s %-12s %-10s %-12s%n", "ID", "Name", "Category", "Price", "Stock", "Minimum");
         System.out.println("--------------------------------------------------------------------------------------------");
@@ -217,7 +222,7 @@ public class AdminMenuMethods {
             Product product = new Product(productId, productName, category, unitPrice, stockQuantity, minimumQuantity);
 
             if (productService.addProduct(product)) {
-                System.out.println("\nProduct" + productName + " successfully added!");
+                System.out.println("\nProduct " + productName + " successfully added!");
             } else {
                 System.out.println("\nFailed to add product.");
             }
@@ -262,6 +267,14 @@ public class AdminMenuMethods {
         String minimumQuantity = input.nextLine().trim();
 
         try {
+            if (newName.isEmpty() && category.isEmpty() && unitPrice.isEmpty() && stockQuantity.isEmpty() && minimumQuantity.isEmpty()) {
+                System.out.println("No changes were made.");
+                return;
+            }
+            if (newName.contains(",") || category.contains(",")) {
+                System.out.println("Commas are not allowed.");
+                return;
+            }
             if (!newName.isEmpty()) {
                 product.setProductName(newName);
             }
@@ -269,7 +282,15 @@ public class AdminMenuMethods {
                 product.setCategory(category);
             }
             if (!unitPrice.isEmpty()) {
-                product.setPrice(Double.parseDouble(unitPrice));
+                double price = Double.parseDouble(unitPrice);
+
+                if (!Double.isFinite(price) || price < 0) {
+                    System.out.println("Please enter a valid, non-negative price.");
+                    return;
+                }
+
+                product.setPrice(price);
+
             }
             if (!stockQuantity.isEmpty()) {
                 product.setStockQuantity(Integer.parseInt(stockQuantity));
@@ -382,7 +403,13 @@ public class AdminMenuMethods {
         System.out.println("----------------------------------------");
         System.out.println("Variant ID   : " + variant.getVariantId());
         System.out.println("Product ID   : " + variant.getProductId());
-        System.out.println("Product Name   : " + product.getProductName());
+
+        if (product != null) {
+            System.out.println("Product Name : " + product.getProductName());
+        } else {
+            System.out.println("Product Name : [Parent product missing]");
+        }
+
         System.out.println("Variant Name : " + variant.getVariantName());
         System.out.printf("Price        : PHP %.2f%n", variant.getPrice());
         System.out.println("----------------------------------------");
@@ -403,6 +430,8 @@ public class AdminMenuMethods {
 
             if (product != null) {
                 displayProductVariant(variant, product);
+            } else {
+                System.out.println("Warning: Variant " + variant.getVariantId() + " has no existing parent product.");
             }
         }
     }
@@ -425,6 +454,8 @@ public class AdminMenuMethods {
             Product product = productService.getProductById(variant.getProductId());
             if (product != null) {
                 displayProductVariant(variant, product);
+            } else {
+                System.out.println("Warning: Variant " + variant.getVariantId() + " has no existing parent product.");
             }
         }
     }
@@ -462,12 +493,19 @@ public class AdminMenuMethods {
         ProductVariant variant = variantService.getVariantById(variantId);
 
         if (variant == null) {
-            System.out.println("Variant cannot be empty.");
+            System.out.println("Product Variant not found.");
+            return;
+        }
+        Product product = productService.getProductById(variant.getProductId());
+
+        if (product == null) {
+            System.out.println("Parent product not found.");
             return;
         }
 
-        System.out.println("Current Variant Information: ");
-        displayProductVariant(variant);
+        System.out.println("Current Variant Information:");
+        displayProductVariant(variant, product);
+
         System.out.println("Leave a field blank to keep its current value.");
 
         System.out.println("Enter new Variant Name: ");
@@ -490,7 +528,6 @@ public class AdminMenuMethods {
             }
             if (!newPrice.isEmpty()) {
                 double price = Double.parseDouble(newPrice);
-
 
                 if (!Double.isFinite(price) || price < 0) {
                     System.out.println("Invalid price!");
@@ -522,8 +559,9 @@ public class AdminMenuMethods {
             System.out.println("No product found.");
             return;
         }
+        Product product = productService.getProductById(variant.getProductId());
 
-        displayProductVariant(variant);
+        displayProductVariant(variant, product);
 
         System.out.println("Are you sure you want to delete this variant?: (y/n)");
         String choice = input.nextLine().trim();
@@ -538,7 +576,6 @@ public class AdminMenuMethods {
             System.out.println("Deletion cancelled.");
         }
     }
-
 
     public static void inventoryManagementMenu(Scanner input) {
         boolean running = true;
@@ -607,8 +644,9 @@ public class AdminMenuMethods {
     private static void viewAllInventory() {
         List<Product> items = productService.getAllProducts();
 
-        if (items == null) {
+        if (items == null || items.isEmpty()) {
             System.out.println("\nNo products found.");
+            return;
         }
         System.out.println("\n============================== INVENTORY =================================");
         System.out.printf("%-10s %-22s %-12s %-12s %-12s%n",
@@ -622,6 +660,7 @@ public class AdminMenuMethods {
             System.out.printf("%-10s %-22s %-12d %-12d %-12s%n", product.getProductId(), product.getProductName(), product.getStockQuantity(), product.getMinimumStock(), status);
         }
     }
+
     //Restocking method
     private static void restockProduct(Scanner input) {
         System.out.println("\n========== RESTOCK PRODUCT ==========");
