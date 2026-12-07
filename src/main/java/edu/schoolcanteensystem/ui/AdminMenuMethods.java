@@ -1,6 +1,13 @@
 package edu.schoolcanteensystem.ui;
 
 import edu.schoolcanteensystem.models.InventoryLog;
+import edu.schoolcanteensystem.models.Order;
+import edu.schoolcanteensystem.models.OrderItem;
+import edu.schoolcanteensystem.services.OrderProcessor;
+import edu.schoolcanteensystem.services.OrderService;
+import edu.schoolcanteensystem.services.ReportService;
+import edu.schoolcanteensystem.storage.OrderItemRepository;
+import edu.schoolcanteensystem.storage.OrderRepository;
 import edu.schoolcanteensystem.models.ProductVariant;
 import edu.schoolcanteensystem.services.ProductVariantService;
 import edu.schoolcanteensystem.storage.ProductRepository;
@@ -11,6 +18,9 @@ import edu.schoolcanteensystem.services.InventoryManager;
 import edu.schoolcanteensystem.storage.InventoryLogRepository;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 public class AdminMenuMethods {
@@ -24,6 +34,14 @@ public class AdminMenuMethods {
 
     private static final InventoryLogRepository inventoryLogRepository = new InventoryLogRepository(Path.of("data", "inventory_logs.csv"));
     private static final InventoryManager inventoryManager = new InventoryManager(productRepository, inventoryLogRepository);
+
+    private static final OrderRepository orderRepository = new OrderRepository();
+    private static final OrderItemRepository orderItemRepository = new OrderItemRepository();
+    private static final OrderService orderService = new OrderService(orderRepository);
+    private static final OrderProcessor orderProcessor = new OrderProcessor(orderRepository, orderItemRepository, productRepository, inventoryManager);
+    private static final ReportService reportService = new ReportService(orderRepository, orderItemRepository, productRepository);
+
+    private static final DateTimeFormatter orderDateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm a");
 
 
     //ProductManagementMenu
@@ -776,17 +794,343 @@ public class AdminMenuMethods {
     }
 
 
-        public static void orderManagementMenu (Scanner input){
-            //OrdermanagementMenu method
-        }
+    public static void orderManagementMenu(Scanner input) {
+        boolean running = true;
 
-        public static void salesManagementMenu (Scanner input){
-            //salesManagmentMenu method
-        }
+        while (running) {
+            System.out.println("\n================================");
+            System.out.println("        ORDER MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("[1] Create New Order");
+            System.out.println("[2] View All Orders");
+            System.out.println("[3] View Order Details");
+            System.out.println("[4] Cancel Order");
+            System.out.println("[0] Back to Main Menu");
+            System.out.println("================================");
 
-        public static void pause (Scanner input){
-            System.out.println("Please press ENTER to continue...");
-            input.nextLine();
+            System.out.print("Enter your choice: ");
+            String choice = input.nextLine();
+
+            switch (choice) {
+                case "1":
+                    createOrder(input);
+                    pause(input);
+                    break;
+
+                case "2":
+                    viewAllOrders();
+                    pause(input);
+                    break;
+
+                case "3":
+                    viewOrderDetails(input);
+                    pause(input);
+                    break;
+
+                case "4":
+                    cancelOrder(input);
+                    pause(input);
+                    break;
+
+                case "0":
+                    running = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+                    pause(input);
+                    break;
+            }
         }
     }
 
+    //Creating an order
+    private static void createOrder(Scanner input) {
+        System.out.println("\n========== NEW ORDER ==========");
+
+        String orderId = orderProcessor.getNextOrderId();
+        List<OrderItem> cart = new ArrayList<>();
+
+        while (true) {
+            String productId = readRequired(input, "Enter Product ID (or type DONE to finish): ");
+
+            if (productId.equalsIgnoreCase("DONE")) {
+                break;
+            }
+
+            Product product = productService.getProductById(productId);
+
+            if (product == null) {
+                System.out.println("Product not found.");
+                continue;
+            }
+
+            //Stock left after what is already in the cart
+            int available = product.getStockQuantity() - quantityInCart(cart, product.getProductId());
+
+            if (available <= 0) {
+                System.out.println(product.getProductName() + " is out of stock.");
+                continue;
+            }
+
+            //Regular price, unless the user picks a variant
+            String variantId = null;
+            String variantName = null;
+            double price = product.getPrice();
+
+            ProductVariant variant = chooseVariant(input, product);
+
+            if (variant != null) {
+                variantId = variant.getVariantId();
+                variantName = variant.getVariantName();
+                price = variant.getPrice();
+            }
+
+            System.out.println("Available: " + available);
+            int quantity = readPositiveInt(input, "Enter quantity: ");
+
+            if (quantity > available) {
+                System.out.println("Not enough stock. Only " + available + " left.");
+                continue;
+            }
+
+            String itemId = orderId + "-" + (cart.size() + 1);
+            cart.add(new OrderItem(itemId, orderId, product.getProductId(), product.getProductName(), variantId, variantName, quantity, price));
+            printItems(cart);
+        }
+
+        if (cart.isEmpty()) {
+            System.out.println("No items were added. Order cancelled.");
+            return;
+        }
+
+        System.out.println("\nPlace this order? (y/n)");
+        String choice = input.nextLine().trim();
+
+        if (!choice.equalsIgnoreCase("y")) {
+            System.out.println("Order cancelled.");
+            return;
+        }
+
+        if (orderProcessor.placeOrder(orderId, cart)) {
+            System.out.println("\nOrder " + orderId + " placed successfully!");
+        } else {
+            System.out.println("\nThe order could not be placed.");
+        }
+    }
+
+    //Lets the user pick a variant, if the product has any. Returns null for the regular product.
+    private static ProductVariant chooseVariant(Scanner input, Product product) {
+        List<ProductVariant> variants = variantService.getVariantByProductId(product.getProductId());
+
+        if (variants == null || variants.isEmpty()) {
+            return null;
+        }
+
+        System.out.println("\nChoose an option for " + product.getProductName() + ":");
+        System.out.printf("[0] Regular - PHP %.2f%n", product.getPrice());
+
+        for (int i = 0; i < variants.size(); i++) {
+            System.out.printf("[%d] %s - PHP %.2f%n", i + 1, variants.get(i).getVariantName(), variants.get(i).getPrice());
+        }
+
+        while (true) {
+            int choice = readInt(input, "Enter option: ");
+
+            if (choice == 0) {
+                return null;
+            }
+            if (choice <= variants.size()) {
+                return variants.get(choice - 1);
+            }
+            System.out.println("Please choose one of the options above.");
+        }
+    }
+
+    //How many of a product are already in the cart
+    private static int quantityInCart(List<OrderItem> cart, String productId) {
+        int total = 0;
+
+        for (OrderItem item : cart) {
+            if (item.getProductId().equalsIgnoreCase(productId)) {
+                total += item.getQuantity();
+            }
+        }
+        return total;
+    }
+
+    //Prints a list of order items with the total (used for the cart and for order details)
+    private static void printItems(List<OrderItem> items) {
+        System.out.println("\n--------------------------------------------------");
+        double total = 0;
+
+        for (OrderItem item : items) {
+            String name = item.getProductName();
+
+            if (item.getVariantName() != null) {
+                name += " (" + item.getVariantName() + ")";
+            }
+            System.out.printf("%-28s %3d x PHP %-7.2f = PHP %.2f%n", name, item.getQuantity(), item.getUnitPrice(), item.getSubtotal());
+            total += item.getSubtotal();
+        }
+        System.out.println("--------------------------------------------------");
+        System.out.printf("TOTAL: PHP %.2f%n", total);
+    }
+
+    //Viewing all orders
+    private static void viewAllOrders() {
+        List<Order> orders = orderService.getAllOrder();
+
+        if (orders.isEmpty()) {
+            System.out.println("\nNo orders found.");
+            return;
+        }
+
+        System.out.println("\n============== ORDER LIST ==============");
+        System.out.printf("%-10s %-22s %-12s%n", "Order ID", "Date", "Total");
+        System.out.println("----------------------------------------");
+
+        for (Order order : orders) {
+            System.out.printf("%-10s %-22s PHP %-8.2f%n", order.getOrderId(), order.getOrderDate().format(orderDateFormat), order.getTotalAmount());
+        }
+    }
+
+    //Shows one order and its items
+    private static void showOrder(Order order) {
+        System.out.println("\nOrder ID : " + order.getOrderId());
+        System.out.println("Date     : " + order.getOrderDate().format(orderDateFormat));
+        printItems(orderProcessor.getItemsForOrder(order.getOrderId()));
+    }
+
+    //Viewing one order
+    private static void viewOrderDetails(Scanner input) {
+        System.out.println("\n========== ORDER DETAILS ==========");
+
+        String orderId = readRequired(input, "Enter Order ID: ");
+        Order order = orderService.getOrderById(orderId);
+
+        if (order == null) {
+            System.out.println("Order not found.");
+            return;
+        }
+        showOrder(order);
+    }
+
+    //Cancelling an order (the stock is put back)
+    private static void cancelOrder(Scanner input) {
+        System.out.println("\n========== CANCEL ORDER ==========");
+
+        String orderId = readRequired(input, "Enter Order ID: ");
+        Order order = orderService.getOrderById(orderId);
+
+        if (order == null) {
+            System.out.println("Order not found.");
+            return;
+        }
+        showOrder(order);
+
+        System.out.println("\nThis will remove the order and put its items back in stock.");
+        System.out.println("Are you sure? (y/n)");
+        String choice = input.nextLine().trim();
+
+        if (choice.equalsIgnoreCase("y")) {
+            if (orderProcessor.cancelOrder(order.getOrderId())) {
+                System.out.println("Order cancelled and stock restored.");
+            } else {
+                System.out.println("Failed to cancel the order.");
+            }
+        } else {
+            System.out.println("Cancellation aborted.");
+        }
+    }
+
+    public static void salesManagementMenu(Scanner input) {
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n================================");
+            System.out.println("        SALES MANAGEMENT");
+            System.out.println("================================");
+            System.out.println("[1] Sales Summary");
+            System.out.println("[2] Daily Sales");
+            System.out.println("[3] Low-Stock Report");
+            System.out.println("[0] Back to Main Menu");
+            System.out.println("================================");
+
+            System.out.print("Enter your choice: ");
+            String choice = input.nextLine();
+
+            switch (choice) {
+                case "1":
+                    viewSalesSummary();
+                    pause(input);
+                    break;
+
+                case "2":
+                    viewDailySales(input);
+                    pause(input);
+                    break;
+
+                case "3":
+                    viewLowStockReport();
+                    pause(input);
+                    break;
+
+                case "0":
+                    running = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+                    pause(input);
+                    break;
+            }
+        }
+    }
+
+    //Total sales and number of orders
+    private static void viewSalesSummary() {
+        System.out.println("\n========== SALES SUMMARY ==========");
+        System.out.println("Total Orders : " + reportService.getTotalOrders());
+        System.out.printf("Total Sales  : PHP %.2f%n", reportService.getTotalSales());
+    }
+
+    //Sales for one day
+    private static void viewDailySales(Scanner input) {
+        System.out.println("\n========== DAILY SALES ==========");
+        System.out.println("Enter a date (yyyy-MM-dd), or press ENTER for today: ");
+        String text = input.nextLine().trim();
+
+        LocalDate date;
+
+        try {
+            date = text.isEmpty() ? LocalDate.now() : LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date. Please use the format yyyy-MM-dd, for example 2026-12-07.");
+            return;
+        }
+
+        System.out.println("\nDate   : " + date);
+        System.out.println("Orders : " + orderService.getOrdersByDate(date).size());
+        System.out.printf("Sales  : PHP %.2f%n", reportService.getDailySales(date));
+    }
+
+    //Products at or below their minimum stock
+    private static void viewLowStockReport() {
+        List<Product> lowStock = reportService.getLowStockReport();
+
+        if (lowStock.isEmpty()) {
+            System.out.println("\nNo low-stock products.");
+            return;
+        }
+        System.out.println("\n============= LOW-STOCK REPORT =============");
+        for (Product product : lowStock) {
+            displayProduct(product);
+        }
+    }
+
+    public static void pause(Scanner input) {
+        System.out.println("Please press ENTER to continue...");
+        input.nextLine();
+    }
+}

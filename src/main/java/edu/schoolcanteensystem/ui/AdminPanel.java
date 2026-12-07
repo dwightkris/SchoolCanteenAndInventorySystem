@@ -46,11 +46,8 @@ public class AdminPanel {
         }
 
     public static void showAdminMainMenu(Scanner input) {
-
         boolean running = true;
-
         while (running) {
-
             showDashboard();
 
             System.out.println(red + "\n========================================");
