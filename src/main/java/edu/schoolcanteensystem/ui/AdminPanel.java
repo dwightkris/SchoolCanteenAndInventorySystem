@@ -2,38 +2,56 @@ package edu.schoolcanteensystem.ui;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Scanner;
+import java.util.*;
+import edu.schoolcanteensystem.models.*;
+import edu.schoolcanteensystem.services.*;
+import edu.schoolcanteensystem.storage.*;
+import edu.schoolcanteensystem.storage.*;
+import edu.schoolcanteensystem.storage.*;
+
 
 public class AdminPanel {
 
     // ANSI colors
     static String reset = "\u001B[0m";
-    static String cyan = "\u001B[36m";
     static String yellow = "\u001B[33m";
     static String red = "\u001B[31m";
+    private static final ReportService reportService =
+            new ReportService(new OrderRepository(), new OrderItemRepository(), new ProductRepository());
 
     public static void showDashboard() {
+        List<Product> products = reportService.getInventorySummary();
+
+        int totalStock = 0;
+        for (Product product : products) {
+            totalStock += product.getStockQuantity();
+        }
+        int lowStockCount = reportService.getLowStockReport().size();
+        double totalSales = reportService.getTotalSales();
+
         DateTimeFormatter formatter =
                 DateTimeFormatter.ofPattern("MMMM d, yyyy | hh:mm a");
 
         String currentDateTime = LocalDateTime.now().format(formatter);
 
-        System.out.println(yellow + "\n========================================");
-        System.out.println("             ADMIN DASHBOARD");
-        System.out.println("========================================");
-        System.out.println("Total Products        : 0");
-        System.out.println("Total Available Stock : 0");
-        System.out.println("Low-Stock Items       : 0");
-        System.out.println("Total Sales           : PHP 0");
-        System.out.println("Date and Time         : " + currentDateTime);
-        System.out.println("========================================");
-    }
+            System.out.println(yellow + "\n========================================");
+            System.out.println("             ADMIN DASHBOARD");
+            System.out.println("========================================");
+            System.out.println("Total Products        : " + products.size());
+            System.out.println("Total Available Stock : " + totalStock);
+            System.out.println("Low-Stock Items       : " + lowStockCount);
+            System.out.printf("Total Sales           : PHP %.2f%n", totalSales);
+            System.out.println("Date and Time         : " + currentDateTime);
+            System.out.println("========================================");
+        }
 
     public static void showAdminMainMenu(Scanner input) {
 
         boolean running = true;
 
         while (running) {
+
+            showDashboard();
 
             System.out.println(red + "\n========================================");
             System.out.println("              ADMIN PANEL");

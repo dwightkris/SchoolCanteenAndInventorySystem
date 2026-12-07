@@ -15,6 +15,7 @@ public class ProductRepository {
 
     private static final Path filePath = Path.of("data", "product.csv");
 
+
     public List<Product> readProductsList() { //Reads all data inside Product.csv
         List<Product> products = new ArrayList<>();
 
