@@ -1,34 +1,24 @@
 
 School Canteen Ordering and Inventory System
-- A Java-based school canteen system that manages orders, inventory, and daily sales.
+Our program is Java-based application designed to organize and streamline essential canteen operations. It provides functionalities for product management, inventory monitoring, product variant management, customer ordering, checkout transactions, and sales reporting.
 
-Concepts going to be used:
-- OOP
-- JCF (Java Collection Frameworks)
-- Error and Exception handling
-- File Handling
-- Multithreading / Threading
+The application utilizes Object-Oriented Programming principles and the Java Collection Framework to organize its components and manage application data. It uses CSV files for persistent data storage, allowing records to be retrieved and updated between program executions.
 
-Project Structure
-src
-- Includes all the classes, logics, and the whole source code. (Source code is on Main).
+Technologies and Programming Concepts
+- Programming Language: Java
+- Development Environment: IntelliJ IDEA
+- Data Storage: CSV (Comma-Separated Values)
+- Object-Oriented Programming: Encapsulation, abstraction, classes, and objects
+- Java Collection Framework: Lists, Maps, Sets, and other collection structures
+- File Handling: Reading and writing CSV files
+- Exception Handling: Managing invalid input and file-related errors
+- Multithreading: Background monitoring of product stock levels
 
-models
-- Includes all the classes that represents the product, prices, etc. (system entities).
-
-services
-- Includes the business logic of the program, and inventory management logic.
-
-storage
-- Handles the reading and writing of data of the .csv files.
-
-threads
-- Contains the background tasks going to be utilized in the program.
-
-ui
-- Includes the console menu and user interaction.
-
-data
-- Includes the .csv files
-
--- To be Continued --
+| Directory | Description |
+|---|---|
+| `models` | Contains the application's data models, representing products, orders, order items, product variants, and inventory logs. |
+| `services` | Contains the application's business logic, including product operations, inventory management, shopping cart operations, order processing, and report generation. |
+| `storage` | Contains repository classes responsible for retrieving, validating, modifying, and saving application records in CSV files. |
+| `threads` | Contains background execution components, including the low-stock monitoring thread. |
+| `ui` | Contains the console-based interfaces for customer interactions and administrative operations. |
+| `data` | Stores the CSV files used for persistent application data. |
