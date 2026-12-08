@@ -1,112 +1,104 @@
+Services Package
+The services package contains the business logic of the application.
+Service classes coordinate operations between model objects and repository classes. They implement the rules governing product management, inventory operations, customer orders, shopping cart calculations, and report generation.
 
-To understand the Services directory, please read this:
+4.1 ProductService.java
+The ProductService class manages product-related operations.
 
-InventoryManager Class
-- Manages product stock by restocking, deducting and adjusting quantities, recording each successful change in the inventory logs, and identifying low-stock products.
-Method used:
-1. InventoryManager(...) (Constructor)
-- Connects the manager to the product and inventory log repositories.
+It communicates with ProductRepository to perform product retrieval and modification operations.
 
-2. generateLogId()
-- Creates the next log ID, such as LOG001, by adding one to the highest existing number.
+Responsibilities:
+- Add new products.
+- Retrieve all available products.
+- Find products using their IDs or names.
+- Update existing product information.
+- Delete product records.
+- Search products using partial, case-insensitive name matching.
+The class acts as an intermediary between the user interface and the product repository, keeping product-related operations organized.
 
-3. restockProduct(String productId, int quantity)
-- Adds stock to an existing product and records the change as RESTOCK, as long as the quantity is above zero and the new total isn't too large.
+4.2 ProductVariantService.java
+The ProductVariantService class manages product variations.
 
-4. deductStock(String productId, int quantity)
-- Subtracts stock from an existing product and records the change as SALE, as long as the quantity is above zero and there's enough stock.
+It communicates with ProductVariantRepository to perform operations involving product variants.
 
-5. adjustStock(String productId, int adjustedStock)
-- Sets a product's stock to a new non-negative value that differs from the current one and records the change as ADJUSTMENT.
+Responsibilities:
+- Add new product variants.
+- Retrieve all existing variants.
+- Find variants using their unique identifiers.
+- Retrieve variants belonging to a particular product.
+- Update variant names and prices.
+- Delete individual variants.
+- Search variants using partial, case-insensitive name matching.
+It allows the system to manage product variations independently while maintaining their association with their respective parent products.
+4.3 InventoryManager.java
+The InventoryManager class handles the application's inventory operations.
 
-6. getLowStockProduct()
-- Returns a list of products whose stock is at or below their minimum level.
+It coordinates with ProductRepository to modify stock quantities and InventoryLogRepository to record inventory changes.
 
+Responsibilities:
+- Restock existing products.
+- Deduct stock quantities.
+- Adjust stock to a specified quantity.
+- Generate sequential inventory log identifiers.
+- Record successful inventory modifications.
+- Identify products whose stock has reached or fallen below their minimum stock threshold.
+- Attempt to restore previous stock quantities when inventory log recording fails.
+The class includes validation to prevent invalid quantities, insufficient stock, and integer overflow during restocking.
 
+4.4 CartService.java
+The CartService class manages the customer's shopping cart before an order is submitted.
 
-OrderService Class
-- Provides the program's order operations by passing requests to OrderRepository and filtering orders by date.
-Method used:
-1. OrderService(OrderRepository orderRepository) (Constructor)
-- Connects the service to the order repository.
+It maintains a collection of cart entries represented by the nested CartLine record.
 
-2. addOrder(Order order)
-- Adds a new order through the repository and returns whether it succeeded.
+Responsibilities:
+- Add products and optional product variants to the cart.
+- Validate product availability and requested quantities.
+- Prevent customers from exceeding available stock.
+- Combine identical product selections into a single cart entry.
+- Remove individual cart entries.
+- Clear the entire cart.
+- Calculate individual item subtotals and the overall cart total.
+- Track the total number of items in the cart.
+The service also retrieves the latest product information from ProductRepository when adding an item, helping prevent outdated product information from being used.
 
-3. getAllOrder()
-- Returns a list of all saved orders.
+4.5 OrderProcessor.java
+The OrderProcessor class coordinates the creation and cancellation of customer orders.
 
-4. getOrderById(String orderId)
-- Returns the order with the matching ID, or null if there's no match.
+It works with the order repositories, product repositories, variant repository, and InventoryManager to manage the complete order transaction.
 
-5. updateOrder(String orderId, double newTotalAmount)
-- Updates the total amount of an existing order through the repository.
+Responsibilities:
 
-6. deleteOrder(String orderId)
-- Deletes an order by its ID through the repository.
+Order Placement
+1. Validates that the shopping cart contains items.
+2. Retrieves the latest product and variant information.
+3. Creates order item objects using the current product information and prices.
+4. Calculates the total transaction amount.
+5. Checks whether sufficient stock is available for the entire order.
+6. Deducts the required inventory quantities.
+7. Saves the order and its corresponding order items.
+8. Attempts to restore deducted stock if the order cannot be saved.
+Order Cancellation
+1. Retrieves the specified order.
+2. Identifies all order items associated with it.
+3. Calculates the quantities that must be restored.
+4. Restores the corresponding product stock.
+5. Removes the order items and order record.
+6. Attempts to reverse inventory restoration if cancellation fails during record removal.
+The class also provides methods for retrieving order items and generating sequential order identifiers.
 
-7. getOrdersByDate(LocalDate date)
-- Returns a list of orders made on a specific date, or an empty list if no date is given or none match.
+4.6 OrderService.java
+The OrderService class provides basic operations for managing order records.
 
+It communicates with OrderRepository to retrieve, create, update, and delete orders.
 
+It also provides date-based filtering through getOrdersByDate(), allowing the system to retrieve orders created on a specified date.
 
-ProductService Class
-- Provides the program's product operations by passing requests to ProductRepository and searching products by keyword.
-Method used:
-1. ProductService(ProductRepository productRepository) (Constructor)
-- Connects the service to the product repository.
+4.7 ReportService.java
+The ReportService class generates sales and inventory summaries using information retrieved from the application's repositories.
 
-2. addProduct(Product product)
-- Adds a new product through the repository and returns whether it succeeded.
-
-3. getAllProducts()
-- Returns a list of all saved products.
-
-4. getProductById(String productId)
-- Retrieves a specific product by its ID.
-
-5. getProductByName(String productName)
-- Retrieves a specific product by its name.
-
-6. updateProduct(Product product)
-- Updates an existing product's details through the repository.
-
-7. deleteProduct(String productId)
-- Deletes a product by its ID through the repository.
-
-8. searchProducts(String keyword)
-- Returns a list of products whose names contain the keyword, ignoring letter case, or an empty list if the keyword is blank or nothing matches.
-
-
-
-Product variant services
-- The ProductVariantService class is responsible for managing product variants in the School Canteen System. It handles the main operations needed to manage product variations, such as adding, retrieving, searching, updating, and deleting variants. For example, a product may have different sizes or flavors, and this class helps organize and manage those variations.
-The class uses ProductVariantRepository to communicate with the system's storage, while the ProductVariant model represents the information of each variant. Through its constructor, the repository is provided to the service class using dependency injection.
-It contains several methods for managing product variants. The addProductVariant() method adds a new variant, while getAllVariants() retrieves all existing variants. The getVariantById() method finds a specific variant using its ID, and getVariantByProductId() retrieves all variants associated with a particular product. Meanwhile, deleteVariant() removes a variant, and updateVariant() modifies its existing information.
-Lastly, the searchVariants() method allows users to search for variants using part of their names. It ignores uppercase and lowercase differences and removes unnecessary spaces from the search keyword. This makes searching easier because users do not need to enter the complete or exact variant name.
-Overall, the ProductVariantService class serves as the connection between the system and the product variant repository. It keeps product variant operations organized and makes it easier for the School Canteen System to manage different product variations efficiently.
-
-The class uses ProductVariantRepository to communicate with the system's storage, while the ProductVariant model represents the information of each variant. Through its constructor, the repository is provided to the service class using dependency injection.
-It contains several methods for managing product variants. The addProductVariant() method adds a new variant, while getAllVariants() retrieves all existing variants. The getVariantById() method finds a specific variant using its ID, and getVariantByProductId() retrieves all variants associated with a particular product. Meanwhile, deleteVariant() removes a variant, and updateVariant() modifies its existing information.
-Lastly, the searchVariants() method allows users to search for variants using part of their names. It ignores uppercase and lowercase differences and removes unnecessary spaces from the search keyword. This makes searching easier because users do not need to enter the complete or exact variant name.
-Overall, the ProductVariantService class serves as the connection between the system and the product variant repository. It keeps product variant operations organized and makes it easier for the School Canteen System to manage different product variations efficiently.
-
-
-
-ProductService Class
-
-- The ProductService class is responsible for managing products in the School Canteen System. It handles the main operations needed to maintain product records, including adding, viewing, searching, updating, and deleting products. It uses ProductRepository to communicate with the system's storage, while the Product model represents the information of each product.
-The class contains several methods for managing products. The addProduct() method adds a new product, while getAllProducts() retrieves all available products. The getProductById() and getProductByName() methods allow the system to find a specific product using its ID or name. Meanwhile, updateProduct() modifies an existing product's information, and deleteProduct() removes a product from the records.
-Lastly, the searchProducts() method allows users to search for products by entering a keyword or part of a product's name. It checks whether the keyword is empty and performs a case-insensitive search, making it easier to find products without typing their complete names.
-Overall, the ProductService class serves as the connection between the system and the product repository. It keeps product-related operations organized and allows the School Canteen System to manage its product records efficiently.
-
-
-
-ReportService Class
-
-- The ReportService class is responsible for generating reports in the School Canteen System. It helps monitor the canteen's sales, number of orders, daily earnings, and inventory levels. It uses OrderRepository, OrderItemRepository, and ProductRepository to retrieve the necessary information from the system's stored records.
-The class contains several methods for generating reports. The getTotalSales() method calculates the overall sales by adding the total amounts of all recorded orders. Meanwhile, getTotalOrders() returns the total number of orders made in the system. The getDailySales() method calculates the total sales for a specific date by checking the dates of all recorded orders. It also checks if the given date is null to avoid unnecessary processing.
-The getInventorySummary() method retrieves and returns the list of all products in the inventory. On the other hand, the getLowStockReport() method identifies products that have reached or fallen below their minimum stock levels. This helps administrators determine which products need to be restocked.
-Overall, the ReportService class helps administrators monitor the canteen's sales performance and inventory status. It provides useful information that supports better record-keeping, stock management, and decision-making in the School Canteen System.
-
-========================== FINISHED AND READY TO GO ==========================
+Available Operations:
+- getTotalSales() – Calculates the sum of all recorded order amounts.
+- getTotalOrders() – Returns the total number of recorded orders.
+- getDailySales(LocalDate date) – Calculates sales recorded on a specified date.
+- getInventorySummary() – Retrieves all product records.
+- getLowStockReport() – Retrieves products whose stock is at or below their minimum stock threshold.
