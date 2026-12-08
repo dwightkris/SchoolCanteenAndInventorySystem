@@ -1,169 +1,84 @@
+Models Package
+The models package contains the application's data model classes. Each class represents a specific entity within the School Canteen and Inventory Management System.
 
-To understand the model directory, please read this:
+These classes define the attributes, constructors, and methods used to initialize, access, validate, and modify application data.
+3.1 Product.java
+The Product class represents an individual product available in the school canteen.
 
-Product class:
-- The purpose of this class is to initialize and encapsulate product attributes,
-protecting its data from direct external access while providing controlled access through getters and setters.
-- It describes what the canteen actually sells.
+It stores the essential information associated with a product, including its unique identifier, name, category, selling price, available stock quantity, and minimum stock threshold.
 
-ProductVariant class
-- As the same for the Product Class. The only difference is it is for the variants of the food (With or without rice,
-Hot or cold, etc.).
-- It's basically the available options for a product.
+Attributes:
+- productId – Unique identifier assigned to the product.
+- productName – Name of the product.
+- category – Classification of the product.
+- price – Regular selling price.
+- stockQuantity – Current available stock.
+- minimumStock – Stock threshold used to identify low-stock products.
+Key Implementation Details:
 
-InventoryLog Class
-- Represents a single stock change record, whose details can't be changed once it's created.
-Methods used:
-1. InventoryLog(...) (Constructor)
-- Creates a new inventory log with its ID, product ID, change type, quantity changed, previous stock, new stock and date.
+The class applies encapsulation by declaring its attributes private. The product ID is immutable after initialization, while the remaining attributes can be modified through their respective setter methods.
 
-2. getLogId()
-- Returns the unique ID of the inventory log.
+The constructor and setter methods validate incoming values to prevent invalid product information, including blank required fields, negative prices, and negative stock quantities.
+3.2 ProductVariant.java
+The ProductVariant class represents an available variation of an existing product.
 
-3. getProductId()
-- Returns the ID of the product whose stock changed.
+A product may have different options, such as different serving sizes, flavors, or meal combinations. Each variation is associated with a parent product through its productId.
 
-4. getChangeType()
-- Returns the type of stock change that was made.
+Attributes:
+- variantId – Unique identifier assigned to the variant.
+- productId – Identifier of the parent product.
+- variantName – Name or description of the variation.
+- price – Selling price of the variation.
+Key Implementation Details:
 
-5. getQuantityChanged()
-- Returns the number of units that changed.
+The variant ID and parent product ID are immutable after initialization. The variant name and price can be modified through setter methods.
 
-6. getPreviousStock()
-- Returns the stock quantity before the change.
+The class also validates identifiers and prevents negative or non-finite prices.
+3.3 Order.java
+The Order class represents a customer transaction recorded in the system.
 
-7.getNewStock()
-- Returns the stock quantity after the change.
+It stores the order's unique identifier, date and time of creation, and total transaction amount.
 
-8. getLogDate()
-- Returns the date and time recorded for the change.
+Attributes:
+- orderId – Unique identifier assigned to the order.
+- orderDate – Date and time when the order was created.
+- totalAmount – Total monetary value of the order.
+Key Implementation Details:
 
+The constructor validates that the order ID is not blank, the order date is not null, and the total amount is non-negative.
 
+The order ID and creation date are immutable, while the total amount can be updated through setTotalAmount().
+3.4 OrderItem.java
+The OrderItem class represents an individual product entry within a customer order.
 
-Order Class
-- Represents a single order with its ID, date and total amount, where only the total amount can be changed after it's created.
-Methods used:
-1. Order(...) (Constructor)
-- Creates a new order after checking that the ID isn't blank, the date isn't missing and the total amount isn't negative.
+Each order item records the product purchased, its optional variant, the quantity ordered, and the unit price used for the transaction.
 
-2. getOrderId()
-- Returns the unique ID of the order.
+Attributes:
+- orderItemId – Unique identifier assigned to the order item.
+- orderId – Identifier of the order to which the item belongs.
+- productId – Identifier of the purchased product.
+- productName – Recorded name of the purchased product.
+- variantId – Identifier of the selected variant, if applicable.
+- variantName – Recorded name of the selected variant, if applicable.
+- quantity – Number of units purchased.
+- unitPrice – Price per unit at the time of purchase.
+Key Implementation Details:
 
-3. getOrderDate()
-- Returns the date and time of the order.
+The class validates required identifiers, product information, optional variant information, quantity, and unit price.
 
-4. getTotalAmount()
-- Returns the total amount of the order.
+The order item ID, order ID, product ID, product name, and variant information are immutable after initialization. Quantity and unit price can be modified through their respective setter methods.
 
-5. setTotalAmount(double totalAmount)
-- Changes the order's total amount, as long as the new value isn't negative.
+The getSubtotal() method calculates the item's subtotal by multiplying its quantity by its unit price.
+3.5 InventoryLog.java
+The InventoryLog class represents an individual record of an inventory modification.
 
+It provides a historical record of stock changes, allowing the system to identify what happened to a product's inventory.
 
-
-OrderItem Class
-- Represents a single item within an order, including its product, optional variant, quantity and unit price, where only the quantity and unit price can be changed after it's created.
-Methods used:
-1. OrderItem(...) (Constructor)
-- Creates a new order item after checking that the required IDs and product name aren't blank, the variant ID and name are both given or both empty, the quantity is above zero and the price isn't negative.
-
-2. getOrderItemId()
-- Returns the unique ID of the order item.
-
-3. getOrderId()
-- Returns the ID of the order that the item belongs to.
-
-4. getProductId()
-- Returns the ID of the product ordered.
-
-5. getProductName()
-- Returns the name of the product ordered.
-
-6. getVariantId()
-- Returns the ID of the chosen variant, or null if there isn't one.
-
-7. getVariantName()
-- Returns the name of the chosen variant, or null if there isn't one.
-
-8. getQuantity()
-- Returns the number of units ordered.
-
-9. getUnitPrice()
-- Returns the price of one unit.
-
-10. getSubtotal()
-- Calculates the item's subtotal by multiplying the quantity by the unit price.
-
-11. setQuantity(int quantity)
-- Changes the quantity, as long as the new value is greater than zero.
-
-12. setUnitPrice(double unitPrice)
-- Changes the unit price, as long as the new value isn't negative.
-
-
-
-Product Class
-- Represents a single product with its ID, name, category, price, stock quantity and minimum stock, where every detail except the ID can be changed after it's created.
-Methods used:
-1. Product(...) (Constructor)
-- Creates a new product with its details after checking that the product ID isn't blank.
-
-2. getProductId()
-- Returns the unique ID of the product.
-
-3. getProductName()
-- Returns the name of the product.
-
-4. setProductName(String productName)
-- Changes the product's name, as long as the new name isn't blank.
-
-5. getCategory()
-- Returns the category of the product.
-
-6. setCategory(String category)
-- Changes the product's category, as long as the new category isn't blank.
-
-7. getPrice()
-- Returns the price of the product.
-
-8. setPrice(double price)
-- Changes the product's price, as long as the new value isn't negative.
-
-9. getStockQuantity()
-- Returns the number of units currently in stock.
-
-10. setStockQuantity(int stockQuantity)
-- Changes the stock quantity, as long as the new value isn't negative.
-
-11. getMinimumStock()
-- Returns the minimum stock level set for the product.
-
-12. setMinimumStock(int minimumStock)
-- Changes the minimum stock level, as long as the new value isn't negative.
-
-
-
-ProductVariant Class
-- Represents a variation of a product with its variant ID, parent product ID, variant name and price, where only the name and price can be changed after it's created.
-Methods used:
-1. ProductVariant(...) (Constructor)
-- Creates a new product variant after checking that the variant ID and product ID aren't blank and the price isn't negative.
-
-2. getVariantId()
-- Returns the unique ID of the variant.
-
-3. getProductId()
-- Returns the ID of the parent product.
-
-4. getVariantName()
-- Returns the name of the variant.
-
-5. getPrice()
-- Returns the price of the variant.
-
-6. setVariantName(String variantName)
-- Changes the name of the variant.
-
-7. setPrice(double price)
-- Changes the variant's price, as long as the new value isn't negative.
-
-========================== FINISHED AND READY TO GO ==========================
+Attributes:
+- logId – Unique identifier assigned to the inventory log.
+- productId – Identifier of the affected product.
+- changeType – Classification of the inventory operation.
+- quantityChanged – Number of units added or deducted.
+- previousStock – Stock quantity before the operation.
+- newStock – Stock quantity after the operation.
+- logDate – Date and time when the operation was recorded.
