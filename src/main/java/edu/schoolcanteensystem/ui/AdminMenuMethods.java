@@ -38,7 +38,7 @@ public class AdminMenuMethods {
     private static final OrderRepository orderRepository = new OrderRepository();
     private static final OrderItemRepository orderItemRepository = new OrderItemRepository();
     private static final OrderService orderService = new OrderService(orderRepository);
-    private static final OrderProcessor orderProcessor = new OrderProcessor(orderRepository, orderItemRepository, productRepository, inventoryManager);
+    private static final OrderProcessor orderProcessor = new OrderProcessor(orderRepository, orderItemRepository, productRepository, variantRepository, inventoryManager);
     private static final ReportService reportService = new ReportService(orderRepository, orderItemRepository, productRepository);
 
     private static final DateTimeFormatter orderDateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm a");
@@ -801,10 +801,9 @@ public class AdminMenuMethods {
             System.out.println("\n================================");
             System.out.println("        ORDER MANAGEMENT");
             System.out.println("================================");
-            System.out.println("[1] Create New Order");
-            System.out.println("[2] View All Orders");
-            System.out.println("[3] View Order Details");
-            System.out.println("[4] Cancel Order");
+            System.out.println("[1] View All Orders");
+            System.out.println("[2] View Order Details");
+            System.out.println("[3] Cancel Order");
             System.out.println("[0] Back to Main Menu");
             System.out.println("================================");
 
@@ -813,21 +812,16 @@ public class AdminMenuMethods {
 
             switch (choice) {
                 case "1":
-                    createOrder(input);
-                    pause(input);
-                    break;
-
-                case "2":
                     viewAllOrders();
                     pause(input);
                     break;
 
-                case "3":
+                case "2":
                     viewOrderDetails(input);
                     pause(input);
                     break;
 
-                case "4":
+                case "3":
                     cancelOrder(input);
                     pause(input);
                     break;
@@ -842,121 +836,6 @@ public class AdminMenuMethods {
                     break;
             }
         }
-    }
-
-    //Creating an order
-    private static void createOrder(Scanner input) {
-        System.out.println("\n========== NEW ORDER ==========");
-
-        String orderId = orderProcessor.getNextOrderId();
-        List<OrderItem> cart = new ArrayList<>();
-
-        while (true) {
-            String productId = readRequired(input, "Enter Product ID (or type DONE to finish): ");
-
-            if (productId.equalsIgnoreCase("DONE")) {
-                break;
-            }
-
-            Product product = productService.getProductById(productId);
-
-            if (product == null) {
-                System.out.println("Product not found.");
-                continue;
-            }
-
-            //Stock left after what is already in the cart
-            int available = product.getStockQuantity() - quantityInCart(cart, product.getProductId());
-
-            if (available <= 0) {
-                System.out.println(product.getProductName() + " is out of stock.");
-                continue;
-            }
-
-            //Regular price, unless the user picks a variant
-            String variantId = null;
-            String variantName = null;
-            double price = product.getPrice();
-
-            ProductVariant variant = chooseVariant(input, product);
-
-            if (variant != null) {
-                variantId = variant.getVariantId();
-                variantName = variant.getVariantName();
-                price = variant.getPrice();
-            }
-
-            System.out.println("Available: " + available);
-            int quantity = readPositiveInt(input, "Enter quantity: ");
-
-            if (quantity > available) {
-                System.out.println("Not enough stock. Only " + available + " left.");
-                continue;
-            }
-
-            String itemId = orderId + "-" + (cart.size() + 1);
-            cart.add(new OrderItem(itemId, orderId, product.getProductId(), product.getProductName(), variantId, variantName, quantity, price));
-            printItems(cart);
-        }
-
-        if (cart.isEmpty()) {
-            System.out.println("No items were added. Order cancelled.");
-            return;
-        }
-
-        System.out.println("\nPlace this order? (y/n)");
-        String choice = input.nextLine().trim();
-
-        if (!choice.equalsIgnoreCase("y")) {
-            System.out.println("Order cancelled.");
-            return;
-        }
-
-        if (orderProcessor.placeOrder(orderId, cart)) {
-            System.out.println("\nOrder " + orderId + " placed successfully!");
-        } else {
-            System.out.println("\nThe order could not be placed.");
-        }
-    }
-
-    //Lets the user pick a variant, if the product has any. Returns null for the regular product.
-    private static ProductVariant chooseVariant(Scanner input, Product product) {
-        List<ProductVariant> variants = variantService.getVariantByProductId(product.getProductId());
-
-        if (variants == null || variants.isEmpty()) {
-            return null;
-        }
-
-        System.out.println("\nChoose an option for " + product.getProductName() + ":");
-        System.out.printf("[0] Regular - PHP %.2f%n", product.getPrice());
-
-        for (int i = 0; i < variants.size(); i++) {
-            System.out.printf("[%d] %s - PHP %.2f%n", i + 1, variants.get(i).getVariantName(), variants.get(i).getPrice());
-        }
-
-        while (true) {
-            int choice = readInt(input, "Enter option: ");
-
-            if (choice == 0) {
-                return null;
-            }
-            if (choice <= variants.size()) {
-                return variants.get(choice - 1);
-            }
-            System.out.println("Please choose one of the options above.");
-        }
-    }
-
-    //How many of a product are already in the cart
-    private static int quantityInCart(List<OrderItem> cart, String productId) {
-        int total = 0;
-
-        for (OrderItem item : cart) {
-            if (item.getProductId().equalsIgnoreCase(productId)) {
-                total += item.getQuantity();
-            }
-        }
-        return total;
     }
 
     //Prints a list of order items with the total (used for the cart and for order details)
