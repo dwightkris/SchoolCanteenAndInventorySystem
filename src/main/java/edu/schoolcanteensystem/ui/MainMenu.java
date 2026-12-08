@@ -40,7 +40,6 @@ public class MainMenu {
                 System.out.println("==================================" + reset);
                 running = false;
             } else if (choice.equals("/adminaccess123")) {
-                AdminPanel.showDashboard();
                 AdminPanel.showAdminMainMenu(input);
             } else if (choice.equalsIgnoreCase("C")) {
                 CustomerMenu.checkout(input);

@@ -41,10 +41,10 @@ public class OrderProcessor {
 
         String orderId = getNextOrderId();
         List<OrderItem> items = new ArrayList<>();
-        Map<String, Integer> needed = new LinkedHashMap<>(); //How many of each product the whole order needs
+        Map<String, Integer> needed = new LinkedHashMap<>();
         double total = 0;
 
-        //Step 1: rebuild every line from the files (names, options and prices can have changed)
+        //Step 1: rebuild every line from the files
         for (CartService.CartLine line : cart) {
             Product product = productRepository.findProductById(line.product().getProductId());
 
@@ -67,8 +67,10 @@ public class OrderProcessor {
             double price = variant != null ? variant.getPrice() : product.getPrice();
 
             try {
-                items.add(new OrderItem(orderId + "-" + (items.size() + 1), orderId, product.getProductId(), product.getProductName(),
-                        variant == null ? null : variant.getVariantId(), variant == null ? null : variant.getVariantName(),
+                items.add(new OrderItem(orderId + "-" + (items.size() + 1), orderId, product.getProductId(),
+                        product.getProductName(),
+                        variant == null ? null : variant.getVariantId(),
+                        variant == null ? null : variant.getVariantName(),
                         line.quantity(), price));
             } catch (IllegalArgumentException e) {
                 System.out.println("Could not build the order: " + e.getMessage());
@@ -79,12 +81,12 @@ public class OrderProcessor {
             total += price * line.quantity();
         }
 
-        //Step 2: make sure there is enough stock for the WHOLE order (one product can be on several lines)
+        //Step 2: make sure there is enough stock for the WHOLE order
         for (Map.Entry<String, Integer> entry : needed.entrySet()) {
             Product product = productRepository.findProductById(entry.getKey());
 
-            if (product.getStockQuantity() < entry.getValue()) {
-                System.out.println("Sorry, only " + product.getStockQuantity() + " of " + product.getProductName() + " left.");
+            if (product == null || product.getStockQuantity() < entry.getValue()) {
+                System.out.println("Sorry, there is insufficient stock for product: " + entry.getKey());
                 return null;
             }
         }
@@ -97,7 +99,11 @@ public class OrderProcessor {
                 deducted.put(entry.getKey(), entry.getValue());
             } else {
                 System.out.println("Could not deduct the stock for " + entry.getKey() + ". The order was not placed.");
-                restoreStock(deducted);
+
+                if (!restoreStock(deducted)) {
+                    System.out.println("WARNING: Stock rollback was incomplete.");
+                }
+
                 return null;
             }
         }
@@ -106,7 +112,10 @@ public class OrderProcessor {
         Order order = new Order(orderId, LocalDateTime.now(), Math.round(total * 100.0) / 100.0);
 
         if (!orderRepository.addOrder(order)) {
-            restoreStock(deducted);
+            if (!restoreStock(deducted)) {
+                System.out.println("WARNING: Stock rollback was incomplete.");
+            }
+
             return null;
         }
 
@@ -114,19 +123,36 @@ public class OrderProcessor {
         allItems.addAll(items);
 
         if (!orderItemRepository.saveOrderItems(allItems)) {
-            orderRepository.deleteOrder(orderId);
-            restoreStock(deducted);
+            if (!orderRepository.deleteOrder(orderId)) {
+                System.out.println("WARNING: The order record could not be removed.");
+            }
+
+            if (!restoreStock(deducted)) {
+                System.out.println("WARNING: Stock rollback was incomplete.");
+            }
+
             return null;
         }
+
         return order;
     }
 
-    //Cancels an order: puts the stock back, then removes the order and its items.
+    //Cancels an order: restores stock, then removes the order and its items.
     public boolean cancelOrder(String orderId) {
+        if (orderId == null || orderId.isBlank()) {
+            return false;
+        }
+
+        if (orderRepository.findOrderById(orderId) == null) {
+            System.out.println("Order not found: " + orderId);
+            return false;
+        }
+
+        List<OrderItem> allItems = orderItemRepository.readOrderItems();
         List<OrderItem> remaining = new ArrayList<>();
         Map<String, Integer> toRestore = new LinkedHashMap<>();
 
-        for (OrderItem item : orderItemRepository.readOrderItems()) {
+        for (OrderItem item : allItems) {
             if (item.getOrderId().equalsIgnoreCase(orderId)) {
                 toRestore.merge(item.getProductId(), item.getQuantity(), Integer::sum);
             } else {
@@ -134,10 +160,41 @@ public class OrderProcessor {
             }
         }
 
-        if (!orderItemRepository.saveOrderItems(remaining) || !orderRepository.deleteOrder(orderId)) {
+        if (toRestore.isEmpty()) {
+            System.out.println("No order items were found. Cancellation stopped.");
             return false;
         }
-        restoreStock(toRestore);
+
+        //Restore stock before modifying order records.
+        if (!restoreStock(toRestore)) {
+            System.out.println("Cancellation stopped because stock could not be fully restored.");
+            return false;
+        }
+
+        //Remove the order's items.
+        if (!orderItemRepository.saveOrderItems(remaining)) {
+            reverseStockRestoration(toRestore);
+            System.out.println("Could not remove order items. Cancellation failed.");
+            return false;
+        }
+
+        //Remove the order itself.
+        if (!orderRepository.deleteOrder(orderId)) {
+            boolean itemsRestored = orderItemRepository.saveOrderItems(allItems);
+            boolean stockReversed = reverseStockRestoration(toRestore);
+
+            if (!itemsRestored) {
+                System.out.println("Warning: Could not restore the original order items.");
+            }
+
+            if (!stockReversed) {
+                System.out.println("Warning: Could not reverse the stock restoration.");
+            }
+
+            return false;
+        }
+
+        System.out.println("Order " + orderId + " was successfully cancelled.");
         return true;
     }
 
@@ -150,6 +207,7 @@ public class OrderProcessor {
                 result.add(item);
             }
         }
+
         return result;
     }
 
@@ -168,17 +226,45 @@ public class OrderProcessor {
                 }
             }
         }
+
         return String.format("ORD%03d", max + 1);
     }
 
     //Puts stock back (used when an order is cancelled or fails halfway)
-    private void restoreStock(Map<String, Integer> quantities) {
+    private boolean restoreStock(Map<String, Integer> quantities) {
+        Map<String, Integer> restored = new LinkedHashMap<>();
+
         for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
-            if (productRepository.findProductById(entry.getKey()) == null) {
-                System.out.println("Product " + entry.getKey() + " no longer exists. Its stock was not restored.");
-            } else if (!inventoryManager.restockProduct(entry.getKey(), entry.getValue())) {
-                System.out.println("Warning: could not restore the stock for " + entry.getKey());
+            String productId = entry.getKey();
+            int quantity = entry.getValue();
+
+            if (!inventoryManager.restockProduct(productId, quantity)) {
+                System.out.println("Could not restore stock for " + productId + ".");
+
+                if (!reverseStockRestoration(restored)) {
+                    System.out.println("Warning: Some restored stock could not be reversed.");
+                }
+
+                return false;
+            }
+
+            restored.put(productId, quantity);
+        }
+
+        return true;
+    }
+
+    //Reverses stock that was previously restored.
+    private boolean reverseStockRestoration(Map<String, Integer> quantities) {
+        boolean success = true;
+
+        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
+            if (!inventoryManager.deductStock(entry.getKey(), entry.getValue())) {
+                System.out.println("Could not reverse stock for " + entry.getKey() + ".");
+                success = false;
             }
         }
+
+        return success;
     }
 }
