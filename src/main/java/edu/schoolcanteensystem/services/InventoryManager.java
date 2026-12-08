@@ -70,7 +70,9 @@ public class InventoryManager {
         InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"RESTOCK",quantity,previousStock,newStock,LocalDateTime.now());
         //Saving inventory log
         if (!inventoryLogRepository.addLog(log)) {
-            System.out.println("Warning: Stock has been updated, but inventory log could not be saved!");
+            product.setStockQuantity(previousStock);
+            productRepository.updateProduct(product);
+            System.out.println("Inventory log could not be saved, so the stock change was undone.");
             return false;
         }
         return true;
@@ -107,7 +109,9 @@ public class InventoryManager {
 
         //Save inventory log
         if (!inventoryLogRepository.addLog(log)) {
-            System.out.println("Warning: Stock deducted, but inventory log could not be saved!");
+            product.setStockQuantity(previousStock);
+            productRepository.updateProduct(product);
+            System.out.println("Inventory log could not be saved, so the stock change was undone.");
             return false;
         }
         return true;
@@ -147,7 +151,9 @@ public class InventoryManager {
 
         //Save inventory log
         if (!inventoryLogRepository.addLog(log)) {
-            System.out.println("Warning: Stock adjusted, but inventory log could not be saved!");
+            product.setStockQuantity(previousStock);
+            productRepository.updateProduct(product);
+            System.out.println("Inventory log could not be saved, so the stock change was undone.");
             return false;
         }
         return true;
