@@ -1,6 +1,5 @@
 package edu.schoolcanteensystem.services;
 
-import edu.schoolcanteensystem.*;
 import edu.schoolcanteensystem.models.InventoryLog;
 import edu.schoolcanteensystem.models.Product;
 import edu.schoolcanteensystem.storage.InventoryLogRepository;
@@ -11,16 +10,15 @@ import java.util.*;
 
 public class InventoryManager {
 
-    //Repository dependencies (to update the necessary stocks and transactions)
     private final ProductRepository productRepository;
     private final InventoryLogRepository inventoryLogRepository;
 
-    //Constructors
     public InventoryManager(ProductRepository productRepository, InventoryLogRepository inventoryLogRepository) {
         this.productRepository = productRepository;
         this.inventoryLogRepository = inventoryLogRepository;
     }
-    //Generates ordered inv log IDs
+
+    //Generates ordered inventory log IDs.
     private String generateLogId() {
         List<InventoryLog> logs = inventoryLogRepository.readInventoryLogs();
 
@@ -38,127 +36,166 @@ public class InventoryManager {
                 }
             }
         }
-        return String.format("LOG%03d",highestId + 1);
+
+        return String.format("LOG%03d", highestId + 1);
     }
-    //Restocking Product Method!!!!!!!
+
+    //Restocks a product.
     public boolean restockProduct(String productId, int quantity) {
-        //Validating quantity
         if (quantity <= 0) {
             System.out.println("Restock quantity must be greater than zero!");
             return false;
         }
 
-        //finding product
         Product product = productRepository.findProductById(productId);
+
         if (product == null) {
             System.out.println("Product is not found: " + productId);
             return false;
         }
-        //Calculating stock changes within inventory
+
         int previousStock = product.getStockQuantity();
+
         if (quantity > Integer.MAX_VALUE - previousStock) {
-            System.out.println("Stock quantity exceed the max allowed value!");
+            System.out.println("Stock quantity exceeds the maximum allowed value!");
             return false;
         }
-        int newStock = previousStock + quantity; //Calculation to add prev stock to new
-        //Updating product stock
+
+        int newStock = previousStock + quantity;
+
         product.setStockQuantity(newStock);
+
         if (!productRepository.updateProduct(product)) {
             return false;
         }
-        //Create inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"RESTOCK",quantity,previousStock,newStock,LocalDateTime.now());
-        //Saving inventory log
+
+        InventoryLog log = new InventoryLog(
+                generateLogId(),
+                product.getProductId(),
+                "RESTOCK",
+                quantity,
+                previousStock,
+                newStock,
+                LocalDateTime.now()
+        );
+
         if (!inventoryLogRepository.addLog(log)) {
-            product.setStockQuantity(previousStock);
-            productRepository.updateProduct(product);
-            System.out.println("Inventory log could not be saved, so the stock change was undone.");
+            rollbackStock(product, previousStock);
             return false;
         }
+
         return true;
     }
-    //Deducting stock method
+
+    //Deducts stock from a product.
     public boolean deductStock(String productId, int quantity) {
-        //Validating quantity
         if (quantity <= 0) {
             System.out.println("Deduction quantity must be greater than zero!");
             return false;
         }
-        //Find product
+
         Product product = productRepository.findProductById(productId);
+
         if (product == null) {
             System.out.println("Product not found: " + productId);
             return false;
         }
-        //Check available stock
+
         int previousStock = product.getStockQuantity();
+
         if (quantity > previousStock) {
             System.out.println("Insufficient stock!");
             return false;
         }
-        //Calculate new stock
+
         int newStock = previousStock - quantity;
-        //Updating product stock
+
         product.setStockQuantity(newStock);
 
         if (!productRepository.updateProduct(product)) {
             return false;
         }
-        //Create inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"SALE",-quantity,previousStock,newStock,LocalDateTime.now());
 
-        //Save inventory log
+        InventoryLog log = new InventoryLog(
+                generateLogId(),
+                product.getProductId(),
+                "SALE",
+                -quantity,
+                previousStock,
+                newStock,
+                LocalDateTime.now()
+        );
+
         if (!inventoryLogRepository.addLog(log)) {
-            product.setStockQuantity(previousStock);
-            productRepository.updateProduct(product);
-            System.out.println("Inventory log could not be saved, so the stock change was undone.");
+            rollbackStock(product, previousStock);
             return false;
         }
+
         return true;
     }
-    //Adjusting stock
+
+    //Adjusts a product's stock to a specified quantity.
     public boolean adjustStock(String productId, int adjustedStock) {
-        //Validation of stock
         if (adjustedStock < 0) {
             System.out.println("Adjusted stock cannot be negative!");
             return false;
         }
-        //Finding product
+
         Product product = productRepository.findProductById(productId);
 
         if (product == null) {
             System.out.println("Product not found: " + productId);
             return false;
         }
-        //Record previous stock
+
         int previousStock = product.getStockQuantity();
 
-        //Calculating stock diff
         int quantityChanged = adjustedStock - previousStock;
 
-        //Checking if adjusting is still necessary
         if (quantityChanged == 0) {
-            System.out.println("Stock is already at the specified quantity");
+            System.out.println("Stock is already at the specified quantity.");
             return false;
         }
-        //Updating product stock
+
         product.setStockQuantity(adjustedStock);
+
         if (!productRepository.updateProduct(product)) {
             return false;
         }
-        //Creating inventory log
-        InventoryLog log = new InventoryLog(generateLogId(),product.getProductId(),"ADJUSTMENT",quantityChanged,previousStock,adjustedStock,LocalDateTime.now());
 
-        //Save inventory log
+        InventoryLog log = new InventoryLog(
+                generateLogId(),
+                product.getProductId(),
+                "ADJUSTMENT",
+                quantityChanged,
+                previousStock,
+                adjustedStock,
+                LocalDateTime.now()
+        );
+
         if (!inventoryLogRepository.addLog(log)) {
-            product.setStockQuantity(previousStock);
-            productRepository.updateProduct(product);
-            System.out.println("Inventory log could not be saved, so the stock change was undone.");
+            rollbackStock(product, previousStock);
             return false;
         }
+
         return true;
     }
-    //Retrieves products that have fallen below their minimum stock level
+
+    //Restores the previous stock if saving the inventory log fails.
+    private boolean rollbackStock(Product product, int previousStock) {
+        product.setStockQuantity(previousStock);
+
+        if (!productRepository.updateProduct(product)) {
+            System.out.println("WARNING: Stock rollback failed for product "
+                    + product.getProductId() + ". Check the inventory file.");
+            return false;
+        }
+
+        System.out.println("Stock change was successfully undone.");
+        return true;
+    }
+
+    //Retrieves products at or below their minimum stock level.
     public List<Product> getLowStockProduct() {
         List<Product> lowStockProduct = new ArrayList<>();
 
@@ -167,6 +204,7 @@ public class InventoryManager {
                 lowStockProduct.add(product);
             }
         }
+
         return lowStockProduct;
     }
-  }
+}
