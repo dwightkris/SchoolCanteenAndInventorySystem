@@ -1,5 +1,6 @@
 
 School Canteen Ordering and Inventory System
+
 Our program is Java-based application designed to organize and streamline essential canteen operations. It provides functionalities for product management, inventory monitoring, product variant management, customer ordering, checkout transactions, and sales reporting.
 
 The application utilizes Object-Oriented Programming principles and the Java Collection Framework to organize its components and manage application data. It uses CSV files for persistent data storage, allowing records to be retrieved and updated between program executions.
