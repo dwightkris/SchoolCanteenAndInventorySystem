@@ -1,94 +1,84 @@
+User Interface Package
+The ui package contains the console-based interfaces through which customers and administrators interact with the application.
+It is responsible for displaying menus, collecting user input, presenting product and order information, and invoking the appropriate service operations.
 
-To understand the ui directory, please read this:
+7.1 MainMenu.java
+The MainMenu class provides the primary customer-facing interface of the application.
+It displays available products and product variants, allows customers to select items, and provides access to the shopping cart and checkout process.
+It also provides access to the administrative panel through a designated access code.
 
-AdminMenuMethods Class
-- Provides the admin's console menus, including a working product management menu and other menus that are still unfinished.
-Methods used:
-1. productManagementMenu(Scanner input)
-- Displays the product management options and runs the chosen action until the user selects 0.
+Main Responsibilities:
+- Display available canteen products.
+- Accept customer product selections.
+- Display the current number of cart items.
+- Allow customers to access checkout.
+- Provide access to the administrative interface.
+7.2 CustomerMenu.java
+The CustomerMenu class handles customer-facing operations.
 
-2. readRequired(Scanner input, String prompt)
-- Asks for text until the user enters a value that isn't empty and has no commas.
+It works with ProductService, ProductVariantService, CartService, and OrderProcessor to provide product browsing and order placement functionalities.
 
-3. readDouble(Scanner input, String prompt)
-- Asks for input until the user enters a valid, non-negative decimal number.
+Main Responsibilities:
+- Retrieve and organize products by category.
+- Display products and their available variants.
+- Show available stock quantities.
+- Allow customers to select product variants.
+- Add products to the shopping cart.
+- Display cart contents and transaction totals.
+- Remove individual cart entries.
+- Clear the shopping cart.
+- Process customer orders.
+- Generate transaction receipts.
+The class focuses on user interaction, while the business rules are handled by the corresponding service classes.
+7.3 AdminPanel.java
+The AdminPanel class provides the main administrative dashboard and management navigation.
 
-4. readInt(Scanner input, String prompt)
-- Asks for input until the user enters a valid, non-negative whole number.
+It displays an overview of the canteen's product records, total available stock, low-stock items, total recorded sales, and current date and time.
 
-5. displayProduct(Product product)
-- Displays the full details of a single product.
+Main Responsibilities:
+- Display administrative dashboard information.
+- Present the main administrative menu.
+- Provide access to product management.
+- Provide access to product variant management.
+- Provide access to inventory management.
+- Provide access to order management.
+- Provide access to sales and reporting operations.
+The dashboard retrieves its product, inventory, and sales information through ReportService.
+7.4 AdminMenuMethods.java
+The AdminMenuMethods class contains the administrative menu operations and input-handling methods.
 
-6. viewAllProducts()
-- Displays all products in a table.
+It coordinates the application's services and repositories to perform administrative tasks.
 
-7. searchProducts(Scanner input)
-- Asks for a keyword and displays the products whose names match it.
+Main Responsibilities:
 
-8. addProduct(Scanner input)
-- Collects a new product's details from the user and adds it through ProductService.
+Product Management
+- View all products.
+- Search products.
+- Add products.
+- Update product information.
+- Delete products.
+Product Variant Management
+- View product variants.
+- Search variants.
+- Add variants.
+- Update variant information.
+- Delete variants.
+Inventory Management
+- View inventory records.
+- Restock products.
+- Deduct stock.
+- Adjust stock quantities.
+- View low-stock products.
+- View inventory logs.
+Order Management
+- View order records.
+- Search and inspect orders.
+- View individual order details.
+- Cancel orders.
+Sales and Reporting
+- View overall sales summaries.
+- View daily sales.
+- View low-stock reports.
+Input Handling and Validation
 
-9. updateProduct(Scanner input)
-- Finds a product by its ID and updates its details, keeping the current value of any field left blank.
-
-10. deleteProduct(Scanner input)
-- Finds a product by its ID and deletes it after the user confirms.
-
-11. productVariantManagementMenu(Scanner input)
-- Displays the product variant options and runs the chosen action until the user selects 0.
-
-12. inventoryManagementMenu(Scanner input)
-- Reserved for inventory management and not yet implemented.
-
-13. orderManagementMenu(Scanner input)
-- Reserved for order management and not yet implemented.
-
-14. salesManagementMenu(Scanner input)
-- Reserved for sales management and not yet implemented.
-
-15. pause(Scanner input)
-- Waits for the user to press Enter before continuing.
-
-16. displayProductVariant(ProductVariant variant)
-- Displays the variant ID, product ID, name and price of a single variant.
-
-17. viewAllProductVariants()
-- Displays all saved product variants, or a message if there are none.
-
-18. searchVariants(Scanner input)
-- Asks for a variant name and displays the matching results from ProductVariantService.
-
-19. addVariant(Scanner input)
-- Collects a new variant's details from the user and adds it through ProductVariantService.
-
-20. updateProductVariant(Scanner input)
-- Finds a variant by its ID and updates its name or price, keeping the current value of any field left blank.
-
-21. deleteProductVariant(Scanner input)
-- Finds a variant by its ID and deletes it after the user confirms.
-
-
-AdminPanel Class
-- Displays the admin dashboard and main menu in the console, using ANSI codes to add color.
-Methods used:
-1. showDashboard()
-- Displays the admin dashboard with the current date and time, while the product, stock and sales figures are fixed at zero for now.
-
-2. showAdminMainMenu(Scanner input)
-- Displays the main menu and opens the selected management section until the user selects 0.
-
-
-
-MainMenu Class
-- Displays the school canteen's main menu in the console and gives access to the admin panel through a hidden code.
-Methods used:
-1. displayMenu()
-- Repeatedly shows the Main Course, Drinks, Snacks and Exit options until the user selects 0, although the three food menus only print an opening message for now.
-
-
-
-MainScreen Class
-- Serves as the intended starting point of the program, although it doesn't do anything yet.
-Methods used:
-1. main(String[] args)
-- The method where the program is meant to start, which is currently empty.
+The class also contains helper methods for reading required text, decimal values, positive integers, and other user inputs. These methods help prevent invalid input from being passed to the application's business logic.
