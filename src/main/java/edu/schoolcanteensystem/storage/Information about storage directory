@@ -1,121 +1,66 @@
+Storage Package
+The storage package contains the repository classes responsible for persistent data management.
 
-To understand the storage directory, please read this:
-- The purpose of this directory is to handle the communication between java and our CSV files.
+These classes handle communication between the Java application and its CSV files. They provide operations for reading, searching, adding, updating, deleting, and saving records.
 
-ProductRepository class:
-- Handles the adding, removing, updating, reading, and searching of the product.csv. (Create, read, update, and delete operations)
+The repositories also perform data validation when loading records to prevent malformed or invalid CSV entries from being processed as application objects.
+5.1 ProductRepository.java
+The ProductRepository class manages product records stored in data/product.csv.
 
-Methods used:
-1. readProductsList()
-- Verifies if product.csv exists. It returns an empty list if it does not.
-- Ensures that all rows has exactly 6 columns (The 6 columns are the product ID, product name, category, unitPrice, stock quantity, and minimum stock.)
-- Has validation in try-catch like NumberFormatException and IllegalArgumentException.
-- Displays the menu with its prices (in UI)
+Responsibilities:
+- Read and reconstruct product objects from CSV records.
+- Search products using their IDs or names.
+- Add new products while checking for duplicate IDs and names.
+- Update existing product information without changing its ID.
+- Save product records to the CSV file.
+- Delete products and remove their associated product variants.
+The repository validates product information before saving it, including required fields, numeric values, and duplicate records.
 
-2. findProductById(String productId)
-- Finds a main product by its unique ID
-2.1. findProductByName (String productName)
-- Finds a main product by its name.
+5.2 ProductVariantRepository.java
+The ProductVariantRepository class manages product variations stored in data/product_variants.csv.
 
-3. addProduct (Product product)
-- Enables staffs and administrators to add a new product.
-- Checks for duplicates, empty fields, and negative numbers (For unitPrice, stock quantity, and minimum stock.)
+Responsibilities:
+- Retrieve all stored product variants.
+- Find variants using their unique identifiers.
+- Retrieve variants associated with a specific parent product.
+- Add new variants.
+- Update existing variant names and prices.
+- Delete individual variants.
+- Delete all variants associated with a particular product.
+- Save updated variant records.
+The repository ensures that each variant references an existing parent product and prevents duplicate variant identifiers and duplicate variant names under the same parent product.
 
-4. updateProduct (Product product)
-- Changes an existing product's details using its unique ID
+5.3 OrderRepository.java
+The OrderRepository class manages order records stored in data/order.csv.
 
-5. deleteProduct (String productId)
-- Removes a main product with its child variants.
+Responsibilities:
+- Read and reconstruct order objects from CSV records.
+- Find orders using their unique identifiers.
+- Add new orders while preventing duplicate IDs.
+- Update the total amount of an existing order.
+- Delete orders using their identifiers.
+- Save the complete collection of orders to the CSV file.
+The repository also validates the date, numerical values, and order information when reading stored records.
 
-6. saveProduct(List<Product> products)
-- Writes and saves the updates to product.csv.
+5.4 OrderItemRepository.java
+The OrderItemRepository class manages individual order entries stored in data/order_items.csv.
 
+Each record represents a product purchased as part of a particular order.
 
+Responsibilities:
+- Read stored order items.
+- Save collections of order items.
+- Find individual order items using their identifiers.
+- Add new order items while checking for duplicate IDs.
+- Update existing order item quantities and unit prices.
+- Delete order items using their identifiers.
+The repository also handles optional variant information, allowing order items to represent either regular products or selected product variants.
+5.5 InventoryLogRepository.java
+The InventoryLogRepository class manages inventory history records stored in data/inventory_logs.csv.
 
-ProductVariantRepository class:
-- Handles the variants of the main products (with or without rice, hot or cold items.)
-Methods used:
-1. readProductVariant()
-- Outputs and returns all variant option and prices from productVariants.csv.
-
-2. addProductVariant(ProductVariant variant)
-- Adds a specific variation under an existing parent product.
-
-3. updateProductVariant (ProductVariant variant)
-- Updates a variant's name or unitPrice
-- It does not necessarily change the parent's product ID. It only updates the unitPrice and variant name.
-
-4. findProductVariantByVariantId(String id)
-- Searches for a specific variant option directly.
-
-4.1. findProductVariantsByProductId(String productId)
-- Returns an ArrayList of all variations that belongs to a specific parent product.
-
-5. deleteProductVariant(ProductVariant variant)
-- Deletes a specific variant.
-
-5.1 deleteProductVariantByProductId(String productId)
-- Bulk-deletes all child variants associated with a deleted parent product.
-
-6. saveProductVariants(List<ProductVariant> productVariants)
-- Writes and saves the updates to productVariant.csv
-
-InventoryLogRepository Class:
-- Handles the records in inventory_logs.csv, which track changes to product stock. It can currently read, search and add logs.
-Methods used:
-1. readInventoryLogs()
-- Loads the inventory logs from inventory_logs.csv and returns them as a list.
-
-2. findById(String logId)
-- Finds a specific inventory log by its ID and returns null if there's no match.
-
-3. addLog(InventoryLog log)
-- Adds a new inventory log to the CSV file if it isn't null and its ID isn't already used.
-
-
-
-OrderRepository Class:
-- Handles the create, read, update and delete (CRUD) operations for orders in order.csv.
-Methods used:
-1. findOrderById(String orderId)
-- Loads the orders from order.csv and returns them as a list.
-
-2. findOrderById(String orderId)
-- Finds a specific order by its ID and returns null if there's no match.
-
-3. addOrder(Order newOrder)
-- Adds a new order to the CSV file if it isn't null and its ID isn't already used.
-
-4. saveOrders(List<Order> orders)
-- Writes the header and the full list of orders to order.csv.
-
-5. updateOrder(String orderId, double newTotalAmount)
-- Changes the total amount of an existing order, as long as the new amount isn't negative.
-
-6. deleteOrder(String orderId)
-- Removes an order from order.csv using its ID.
-
-
-
-OrderItemRepository
-- Manages the individual items inside each order, saved in order_items.csv, including the product, chosen variant, quantity and unit price, with each item linked to its order through an order ID.
-Methods used:
-1. readOrderItems()
-- Loads the order items from order_items.csv and returns them as a list.
-
-2. saveOrderItems(List<OrderItem> items)
-- Writes the header and the full list of order items to order_items.csv.
-
-3. findOrderItemsById(String orderItemId)
-- Finds a specific order item by its ID and returns null if there's no match.
-
-4. addOrderItem(OrderItem orderItem)
-- Adds a new order item to the CSV file if it isn't null and its ID isn't already used.
-
-5. updateOrderItem(OrderItem updatedOrderItem)
-- Updates the quantity and unit price of an existing order item.
-
-6. deleteOrderItem(String orderItemId)
-- Removes an order item from order_items.csv using its ID.
-
-========================== FINISHED AND READY TO GO ==========================
+Responsibilities:
+- Read inventory log records.
+- Reconstruct inventory log objects from CSV data.
+- Find inventory logs using their unique identifiers.
+- Add new inventory logs while preventing duplicate IDs.
+- Save updated inventory log collections.
