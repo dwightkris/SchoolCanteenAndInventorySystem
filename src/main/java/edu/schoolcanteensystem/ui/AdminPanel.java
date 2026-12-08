@@ -6,8 +6,6 @@ import java.util.*;
 import edu.schoolcanteensystem.models.*;
 import edu.schoolcanteensystem.services.*;
 import edu.schoolcanteensystem.storage.*;
-import edu.schoolcanteensystem.storage.*;
-import edu.schoolcanteensystem.storage.*;
 
 
 public class AdminPanel {
@@ -94,6 +92,7 @@ public class AdminPanel {
                     System.out.println("Invalid choice. Please try again.");
                 }
             }
+            System.out.println("========================================" + reset);
         }
     }
 }
