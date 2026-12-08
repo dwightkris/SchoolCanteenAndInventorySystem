@@ -13,14 +13,13 @@ Technologies and Programming Concepts
 - Exception Handling: Managing invalid input and file-related errors
 - Multithreading: Background monitoring of product stock levels
 
-| Directory | Description |
-|---|---|
-| `models` | Contains the application's data models, representing products, orders, order items, product variants, and inventory logs. |
-| `services` | Contains the application's business logic, including product operations, inventory management, shopping cart operations, order processing, and report generation. |
-| `storage` | Contains repository classes responsible for retrieving, validating, modifying, and saving application records in CSV files. |
-| `threads` | Contains background execution components, including the low-stock monitoring thread. |
-| `ui` | Contains the console-based interfaces for customer interactions and administrative operations. |
-| `data` | Stores the CSV files used for persistent application data. |
+Project Structure
+models - Contains the data models representing products, orders, order items, product variants, and inventory logs. 
+services - Contains the business logic for product operations, inventory management, shopping carts, order processing, and report generation. 
+storage - Contains repositories responsible for retrieving, validating, modifying, and saving records in CSV files. 
+threads - Contains background components, including the low-stock monitoring thread. 
+ui - Contains the console interfaces for customer interactions and administrative operations.
+data - Stores the CSV files used for persistent application data.
 
 Application Architecture
 The application follows a layered organization that separates data representation, business logic, file storage, background processing, and user interaction.
