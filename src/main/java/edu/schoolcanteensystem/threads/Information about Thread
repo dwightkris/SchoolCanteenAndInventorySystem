@@ -1,17 +1,21 @@
+Threads Package
+The threads package contains components responsible for background execution.
+Its primary implementation is the LowStockMonitor class, which continuously checks product inventory levels while the main application is running.
 
-To understand the Thread directory, please read this:
-This directory contains the class that monitors stock in the background while the program runs.
+6.1 LowStockMonitor.java
+The LowStockMonitor class extends Java's Thread class and performs periodic low-stock monitoring.
+It communicates with InventoryManager to retrieve products whose available stock has reached or fallen below their configured minimum stock levels.
 
-LowStockMonitor Class
-- A thread that regularly checks for low-stock products and prints an alert for each newly detected one.
-Methods used:
-1. LowStockMonitor(InventoryManager inventoryManager, long checkInterval) (Constructor)
-- Sets up the monitor after checking that the inventory manager isn't null and the check interval is greater than zero.
+Attributes:
+- inventoryManager – Provides access to inventory information.
+- checkInterval – Determines the waiting period between monitoring cycles.
+- running – Controls whether the monitoring loop should continue executing.
+- notifiedProductIds – Stores the identifiers of products that have already triggered an alert.
 
-2. run()
-- Repeatedly checks for low-stock products, alerts only for ones not already flagged, and pauses for the set interval between checks.
+Key Methods:
+- LowStockMonitor() – Initializes the monitoring thread and validates its dependencies and checking interval.
+- run() – Executes the background monitoring loop, checks low-stock products, and prints alerts for newly detected products.
+- stopMonitoring() – Stops the monitoring process and interrupts the thread to prevent unnecessary waiting.
+The class uses a volatile boolean variable to allow the monitoring thread to observe changes to its running state.
 
-3. stopMonitoring()
-- Stops the monitoring loop and interrupts the thread so it doesn't have to finish its pause.
-
-========================== FINISHED AND READY TO GO ==========================
+It also prevents repeated notifications for the same product while that product remains below its minimum stock threshold.
