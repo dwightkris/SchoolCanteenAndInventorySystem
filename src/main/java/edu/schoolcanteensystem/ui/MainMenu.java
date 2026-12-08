@@ -1,7 +1,5 @@
 package edu.schoolcanteensystem.ui;
 
-import edu.schoolcanteensystem.models.Product;
-
 import java.util.*;
 
 public class MainMenu {
@@ -22,43 +20,51 @@ public class MainMenu {
             System.out.println("       SCHOOL CANTEEN MENU");
             System.out.println("==================================" + reset);
 
-            //Every product (and its variants) is read from product.csv, so nothing is hardcoded
-            List<Product> menu = CustomerMenu.getMenuProducts();
-            System.out.print(yellow);
-            CustomerMenu.printMenu(menu);
+            System.out.println(yellow + " [1] MAIN COURSE");
+            System.out.println(" [2] DRINKS");
+            System.out.println(" [3] SNACKS");
+            System.out.println(" [0] EXIT");
 
-            System.out.println("\n----------------------------------");
-            System.out.println(" Type an item number to add it to your cart");
-            System.out.println(" [C] VIEW CART / PLACE ORDER (" + CustomerMenu.getCartItemCount() + " items)");
-            System.out.println(" [0] EXIT" + reset);
+            System.out.println("----------------------------------");
             System.out.print(" Enter your choice: ");
-            String choice = input.nextLine().trim();
+            String choice = input.nextLine();
 
-            if (choice.equals("0")) {
-                System.out.println("\n==================================");
-                System.out.println("     THANK YOU FOR VISITING!");
-                System.out.println("==================================" + reset);
-                running = false;
-            } else if (choice.equals("/adminaccess123")) {
-                AdminMenu.showDashboard();
-                AdminMenu.showAdminMainMenu(input);
-            } else if (choice.equalsIgnoreCase("C")) {
-                CustomerMenu.checkout(input);
-            } else {
-                int number = -1;
+            switch (choice) {
 
-                try {
-                    number = Integer.parseInt(choice);
-                } catch (NumberFormatException e) {
-                    //Not a number, so it is handled as an invalid choice below
+                case "1": {
+                    System.out.println(green + "\n Opening Main Course Menu..." + reset);
+                    //customer menu
+                    break;
                 }
-
-                if (number >= 1 && number <= menu.size()) {
-                    CustomerMenu.addProductToCart(input, menu.get(number - 1));
-                } else {
+                case "2": {
+                    System.out.println(cyan + "\n Opening Drinks Menu..." + reset);
+                    //drinks menu
+                    break;
+                }
+                case "3": {
+                    System.out.println(yellow + "\n Opening Snacks Menu..." + reset);
+                    //snacks menu
+                    break;
+                }
+                case "0": {
+                    System.out.println("\n==================================");
+                    System.out.println("     THANK YOU FOR VISITING!");
+                    System.out.println("==================================" + reset);
+                    running = false;
+                    break;
+                }
+                case "/adminaccess123": {
+                    AdminPanel.showDashboard();
+                    AdminPanel.showAdminMainMenu(input);
+                    break;
+                }
+                default: {
                     System.out.println("Invalid choice. Please try again.");
+                    break;
                 }
             }
         }
     }
 }
+
+
